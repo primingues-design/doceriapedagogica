@@ -25,7 +25,9 @@ const POS=fs.readFileSync(S+'/aee/aee-pos.js','utf8');
 const ADAPT=fs.readFileSync(S+'/aee/aee-adapt.js','utf8');
 // Fase 3: histórias sociais (depois do adaptador: reaproveita escH/imgE e embrulha gerar() e imprimir() de novo)
 const SOCIAL=fs.readFileSync(S+'/aee/aee-social.js','utf8');
-const js=jsBase+PIC+FOTOS+GER+'\n'+motor+kitFn+POS+'\n'+ADAPT+'\n'+SOCIAL+'\nrender();\n</script>\n</body>\n</html>\n';
+// Fase 3b: jogos de baixo estímulo (na tela)
+const JOGOS=fs.readFileSync(S+'/aee/aee-jogos.js','utf8');
+const js=jsBase+PIC+FOTOS+GER+'\n'+motor+kitFn+POS+'\n'+ADAPT+'\n'+SOCIAL+'\n'+JOGOS+'\nrender();\n</script>\n</body>\n</html>\n';
 const og='https://doceriapedagogica.com/og/aee.jpg';
 const head=`<!DOCTYPE html>
 <html lang="pt-BR">
@@ -33,7 +35,7 @@ const head=`<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Recursos de AEE para Imprimir: Rotina Visual e Prancha de Comunicação | Doceria Pedagógica</title>
-<meta name="description" content="Recursos de AEE para imprimir com pictogramas: rotina visual, quadro primeiro e depois, passo a passo de higiene, prancha de comunicação alternativa, cartões de apoio, quadro de fichas e pareamento, histórias sociais e um adaptador de atividades com IA (leitura fácil e pictogramas). Sem pedir diagnóstico.">
+<meta name="description" content="Recursos de AEE para imprimir com pictogramas: rotina visual, quadro primeiro e depois, passo a passo de higiene, prancha de comunicação alternativa, cartões de apoio, quadro de fichas e pareamento, histórias sociais, jogos de baixo estímulo e um adaptador de atividades com IA (leitura fácil e pictogramas). Sem pedir diagnóstico.">
 <link rel="canonical" href="https://doceriapedagogica.com/atividades-aee.html">
 <meta property="og:title" content="Recursos de AEE para Imprimir">
 <meta property="og:description" content="Rotina visual, prancha de comunicação, cartões de apoio e mais — com pictogramas consistentes, prontos para plastificar.">

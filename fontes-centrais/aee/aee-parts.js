@@ -122,6 +122,45 @@ css: `:root{--rosa:#6A4FD8;--rosa-bg:#EEE9FF}
 .sc-li{display:flex;align-items:center;gap:18px;font-size:26px;font-weight:600;line-height:1.3}
 .sc-lic{width:70px;height:70px;flex:none}
 .sc-vazio{margin:auto;text-align:center;font-size:22px;font-weight:700;color:#666;max-width:480px}
+/* jogos de baixo estímulo (Fase 3b): paleta calma, alvos grandes, sem animação chamativa */
+.jg-box{--jg-bg:#F4F1EA;--jg-ln:#DCD4C4;--jg-ok:#6F9E7E;--jg-tx:#3B3A36;background:var(--jg-bg);border:2px solid var(--jg-ln);border-radius:24px;padding:18px;color:var(--jg-tx)}
+.jg-box:fullscreen{border-radius:0;border:0;padding:24px;overflow:auto;display:flex;flex-direction:column}
+.jg-menu{display:grid;grid-template-columns:1.1fr 1fr;gap:18px}
+@media(max-width:860px){.jg-menu{grid-template-columns:1fr}}
+.jg-jogos{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start}
+.jg-j{background:#fff;border:2px solid var(--jg-ln);border-radius:18px;padding:14px;text-align:left;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.jg-j.sel{border-color:var(--jg-ok);box-shadow:0 0 0 3px rgba(111,158,126,.25)}
+.jg-ji{font-size:30px}.jg-j b{font-family:"Baloo 2";font-size:19px}.jg-j small{color:#77736A;font-weight:600;font-size:13px}
+.jg-cfg{background:#fff;border:2px solid var(--jg-ln);border-radius:18px;padding:14px}
+.jg-go{margin-top:6px}
+.jg-barra{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:800;font-size:15px;color:#77736A}
+.jg-pontos{display:flex;gap:6px}.jg-pontos i{width:12px;height:12px;border-radius:50%;background:#E3DCCD;display:block}.jg-pontos i.on{background:var(--jg-ok)}
+.jg-mini{border:2px solid var(--jg-ln);background:#fff;border-radius:12px;padding:7px 12px;font:inherit;font-weight:800;font-size:14px;color:inherit;cursor:pointer;margin-left:6px}
+.jg-palco{display:flex;flex-direction:column;align-items:center;gap:22px;padding:22px 6px 6px;min-height:460px;flex:1}
+.jg-alvo{background:#fff;border:3px solid var(--jg-ln);border-radius:22px;padding:14px}
+.jg-alvo img{width:190px;height:190px;object-fit:contain;display:block}.jg-alvo img.foto{object-fit:cover;border-radius:14px}
+.jg-pal{display:flex;align-items:center;gap:14px;background:#fff;border:3px solid var(--jg-ln);border-radius:22px;padding:14px 26px}
+.jg-pal span{font-family:Andika,Nunito,sans-serif;font-size:44px;font-weight:700}
+.jg-fala{border:0;background:#EEF4EF;border-radius:50%;width:56px;height:56px;font-size:26px;cursor:pointer}
+.jg-txt{font-size:22px;font-weight:700;text-align:center}
+.jg-ops{display:grid;gap:16px;justify-content:center;width:100%}
+.jg-ops.n1{grid-template-columns:repeat(1,minmax(0,200px))}.jg-ops.n2{grid-template-columns:repeat(2,minmax(0,200px))}.jg-ops.n3{grid-template-columns:repeat(3,minmax(0,200px))}.jg-ops.n4{grid-template-columns:repeat(4,minmax(0,200px))}
+@media(max-width:620px){.jg-ops.n3,.jg-ops.n4{grid-template-columns:repeat(2,minmax(0,170px))}.jg-alvo img{width:140px;height:140px}}
+.jg-c{background:#fff;border:3px solid var(--jg-ln);border-radius:20px;padding:12px;cursor:pointer;font:inherit;color:inherit;display:grid;place-items:center;aspect-ratio:1;transition:opacity .4s,border-color .3s}
+.jg-c img{width:100%;height:100%;object-fit:contain}.jg-c img.foto{object-fit:cover;border-radius:12px}
+.jg-c.pal{aspect-ratio:auto;min-height:110px}.jg-c.pal span{font-family:Andika,Nunito,sans-serif;font-size:30px;font-weight:700}
+.jg-c.apagada{opacity:.3;cursor:default}
+.jg-c.dica{border-color:#E8C77A;box-shadow:0 0 0 4px rgba(232,199,122,.35)}
+.jg-c.certa{border-color:var(--jg-ok);box-shadow:0 0 0 5px rgba(111,158,126,.3)}
+.jg-slots{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.jg-slot{width:110px;height:110px;border:3px dashed var(--jg-ln);border-radius:16px;display:grid;place-items:center;background:#FBFAF6}
+.jg-slot b{font-family:"Baloo 2";font-size:28px;color:#B8B0A0}.jg-slot.ok{border-style:solid;border-color:var(--jg-ok);background:#fff}
+.jg-slot img{width:90px;height:90px;object-fit:contain}.jg-slot img.foto{object-fit:cover;border-radius:10px}
+.jg-pe{min-height:64px;display:flex;align-items:center;gap:16px}
+.jg-bem{font-size:24px;font-weight:800;color:var(--jg-ok)}
+.jg-prox{border:0;background:var(--jg-ok);color:#fff;border-radius:16px;padding:14px 26px;font:inherit;font-size:20px;font-weight:800;cursor:pointer}
+.jg-fimbox{justify-content:center;text-align:center}.jg-fimbox h3{font-family:"Baloo 2";font-size:36px;margin:0}.jg-fimbox p{margin:0;font-size:18px;color:#77736A;font-weight:700}
+.jg-estrela{font-size:64px}.jg-fimb{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
 .em-breve{display:grid;grid-template-columns:1fr;max-width:560px;gap:14px}
 @media(max-width:860px){.em-breve{grid-template-columns:1fr}}
 .em-breve div{background:#fff;border:2px dashed #C9BFF0;border-radius:20px;padding:16px}
@@ -136,8 +175,8 @@ hero: `<div class="hero">
     <div>
       <div class="eyebrow">🧩 Central de AEE</div>
       <h1>Recursos de AEE <em>para imprimir</em></h1>
-      <p>Rotina visual, quadro "primeiro → depois", passo a passo de higiene, prancha de comunicação, cartões de apoio, quadro de fichas e pareamento — com <b>pictogramas</b> ou <b>fotos realistas</b>, e você ainda pode <b>usar as suas próprias fotos</b>. Tudo pronto para plastificar. <b>Novo:</b> a IA adapta qualquer atividade para o seu aluno, com leitura fácil e pictogramas, e você monta <b>histórias sociais</b> para preparar o aluno para situações novas.</p>
-      <div class="chips"><span>🎁 Comece grátis, sem cadastro</span><span>✨ Adaptador de atividades com IA</span><span>📘 Histórias sociais</span><span>📷 Pictograma, foto ou a sua foto</span><span>🔒 Sem pedir diagnóstico</span><span>🔠 Opção caixa alta</span></div>
+      <p>Rotina visual, quadro "primeiro → depois", passo a passo de higiene, prancha de comunicação, cartões de apoio, quadro de fichas e pareamento — com <b>pictogramas</b> ou <b>fotos realistas</b>, e você ainda pode <b>usar as suas próprias fotos</b>. Tudo pronto para plastificar. <b>Novo:</b> a IA adapta qualquer atividade para o seu aluno, com leitura fácil e pictogramas, você monta <b>histórias sociais</b> para preparar o aluno para situações novas, e ele joga <b>jogos calmos na tela</b>.</p>
+      <div class="chips"><span>🎁 Comece grátis, sem cadastro</span><span>✨ Adaptador de atividades com IA</span><span>📘 Histórias sociais</span><span>🎮 Jogos de baixo estímulo</span><span>📷 Pictograma, foto ou a sua foto</span><span>🔒 Sem pedir diagnóstico</span><span>🔠 Opção caixa alta</span></div>
     </div>
     <div class="hero-art" aria-hidden="true">
       <div class="letra" style="--r:-8deg;background:#6A4FD8;left:2%;top:8%">🗓️</div>
@@ -182,12 +221,11 @@ secoes: `<section id="geradores" style="padding-top:20px"><div class="wrap">
   <div id="kitView"></div>
 </div></section>
 
-<section style="padding-top:10px"><div class="wrap">
-  <div class="kicker">Em breve na Central de AEE</div>
-  <h2 class="sec-title">Os próximos recursos</h2>
-  <div class="em-breve">
-    <div><b>🎮 Jogos de baixo estímulo</b><p>Pareamento e sequência na tela, sem cronômetro, sem som de erro e com cores calmas.</p></div>
-  </div>
+<section id="jogos" style="padding-top:10px"><div class="wrap">
+  <div class="kicker">Para jogar na tela · grátis</div>
+  <h2 class="sec-title">Jogos de baixo estímulo</h2>
+  <p class="sec-sub">Cores calmas, uma tarefa por vez, sem cronômetro, sem placar e sem som de erro. Errou? A opção só fica clarinha, e depois de duas tentativas a certa ganha uma dica. Funciona no computador, no tablet e no celular.</p>
+  <div id="jgBox" class="jg-box"></div>
 </div></section>
 
 <section class="faq" style="padding-top:10px"><div class="wrap" style="max-width:820px">
@@ -195,6 +233,7 @@ secoes: `<section id="geradores" style="padding-top:20px"><div class="wrap">
   <details><summary>Para quem são esses recursos?</summary><p>Para professoras e professores do AEE, da sala comum e de apoio, e para famílias. Eles ajudam estudantes que se beneficiam de apoio visual — com ou sem laudo. Aqui você escolhe pelo <b>apoio que o aluno precisa</b>, não pelo diagnóstico.</p></details>
   <details><summary>Como funciona o adaptador de atividades?</summary><p>Cole o texto de uma atividade (ou envie uma foto dela) e clique em "Adaptar com IA". A IA reescreve em <b>leitura fácil</b> (frases curtas, uma ideia por frase), coloca <b>pictogramas</b> nas palavras-chave e cria opções de resposta. Depois você escolhe, sem gastar outro crédito, <b>como o aluno responde</b> (circular, marcar X, apontar, recortar e colar ou escrever), quantas perguntas vão em cada página e se quer só as essenciais. A IA pode errar: revise sempre antes de imprimir. Não escreva o nome nem o diagnóstico do aluno.</p></details>
   <details><summary>O que é uma história social?</summary><p>É uma história curta, na primeira pessoa ("eu"), que explica com calma uma situação: o que vai acontecer, onde, quem estará lá e o que as pessoas sentem. Ela ajuda o aluno a se preparar para algo novo ou difícil, como ir ao dentista ou esperar a vez. A maioria das frases <b>descreve</b>; poucas frases sugerem o que fazer, sempre de forma positiva ("Eu posso respirar fundo"). Leia com o aluno alguns dias antes da situação. São 8 histórias prontas, e você pode criar outra com a IA.</p></details>
+  <details><summary>O que são os jogos de baixo estímulo?</summary><p>São jogos simples para a tela: encontrar o igual, ligar figura e palavra, achar a figura pela palavra falada e montar um passo a passo. Eles têm cores calmas e uma tarefa por vez, sem cronômetro, sem placar e sem som de erro. Quando o aluno erra, a opção só fica clarinha; depois de duas tentativas, a resposta certa ganha um contorno de dica. Nada avança sozinho. São grátis e não usam crédito.</p></details>
   <details><summary>Pictograma ou foto: qual usar?</summary><p>Depende do aluno. Muitos reconhecem primeiro a <b>foto</b> e, com o tempo, passam a entender o <b>pictograma</b>. Para quem precisa do mais concreto, use <b>a sua foto</b>: o banheiro da escola, a mochila do próprio aluno. Alguns conceitos abstratos, como "acabou" e "agora não", ficam sempre como pictograma, porque a figura explica melhor.</p></details>
   <details><summary>As minhas fotos vão para a internet?</summary><p>Não. Quando você usa "Usar a minha foto", a imagem é reduzida e guardada <b>só neste navegador</b>, no seu computador ou celular. Ela não é enviada para a Doceria. Para apagar, use o botão "Apagar minhas fotos" no painel. As fotos realistas que já vêm no site mostram pessoas que não existem, criadas para a Doceria.</p></details>
   <details><summary>Preciso informar o diagnóstico do aluno?</summary><p>Não. A Doceria não pede nem guarda diagnóstico ou dados de saúde. O nome do aluno só aparece se você escrever à mão na folha impressa.</p></details>
