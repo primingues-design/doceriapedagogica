@@ -16,7 +16,7 @@ node fontes-centrais/build-religioso.js public fontes-centrais
 node fontes-centrais/build-aee.js public fontes-centrais
 ```
 
-Central de AEE: `aee/aee-parts.js` (visual), `aee/aee-ger.js` (recursos da Fase 1), `aee/aee-pos.js` (painel de imagens), `aee/aee-adapt.js` (Fase 2: adaptador de atividades com IA; divide as páginas medindo o que cabe), `aee/aee-social.js` (Fase 3: histórias sociais, 8 prontas + IA), `aee/aee-jogos.js` (Fase 3b: jogos de baixo estímulo na tela), `aee/pictos.js` e `aee/fotos.js` (desenhos 3D em `public/assets/aee-3d/`; a rotina tem Educação Infantil 0 a 4 anos, com combinados e desfralde, e EMEIF/EMEF).
+Central de AEE: `aee/aee-parts.js` (visual), `aee/aee-ger.js` (recursos da Fase 1), `aee/aee-pos.js` (painel de imagens), `aee/aee-adapt.js` (Fase 2: adaptador de atividades com IA; divide as páginas medindo o que cabe), `aee/aee-social.js` (Fase 3: histórias sociais, 8 prontas + IA), `aee/aee-jogos.js` (Fase 3b: jogos de baixo estímulo na tela), `aee/aee-banco.js` + `aee/banco.js` (banco de imagens 3D: temas, rótulos e busca), `aee/pictos.js` e `aee/fotos.js` (desenhos 3D em `public/assets/aee-3d/`; a rotina tem Educação Infantil 0 a 4 anos, com combinados e desfralde, e EMEIF/EMEF).
 
 Mudou o `historia-body.html`? Rode **todos** os montadores, porque o código comum vai para todas.
 

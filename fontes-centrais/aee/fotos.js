@@ -104,6 +104,7 @@ module.exports=[
  ['premio',['premio'],'shiny golden trophy cup, '+OBJ],
  // 28/11: conceitos que antes ficavam só em pictograma
  ['estrela',['estrela'],'shiny golden five-pointed star with soft rounded edges, '+OBJ],
+ ['b-banho',[],'white bathtub filled with soap bubbles, a yellow rubber duck floating, a folded towel beside it, no people, '+CENA],// banco de imagens: hora do banho SEM criança
  ['shorts',[],"pair of small children's dark green shorts lying flat, front view, "+OBJ],// base de abaixar/levantar (não aparece sozinha)
  ['abaixar',['abaixar'],'(composição: shorts + seta para baixo — ver gen-roupa-3d.js; nunca criança)'],
  ['levantar',['levantar'],'(composição: shorts + seta para cima — ver gen-roupa-3d.js; nunca criança)'],

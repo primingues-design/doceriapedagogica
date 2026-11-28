@@ -27,7 +27,17 @@ const ADAPT=fs.readFileSync(S+'/aee/aee-adapt.js','utf8');
 const SOCIAL=fs.readFileSync(S+'/aee/aee-social.js','utf8');
 // Fase 3b: jogos de baixo estímulo (na tela)
 const JOGOS=fs.readFileSync(S+'/aee/aee-jogos.js','utf8');
-const js=jsBase+PIC+FOTOS+GER+'\n'+motor+kitFn+POS+'\n'+ADAPT+'\n'+SOCIAL+'\n'+JOGOS+'\nrender();\n</script>\n</body>\n</html>\n';
+// Banco de imagens (desenho 3D): BANCO=[[arquivo,rótulo,tema,busca]]; figura sem arquivo ainda fica de fora (com aviso)
+const BD=require(S+'/aee/banco.js');const picL=Object.fromEntries(L.map(x=>[x[0],x[1]]));const chavesDe=Object.fromEntries(FL.map(x=>[x[0],x[1]]));
+const BL=[];const faltaB=[];
+for(const[f,[n,t,b]]of Object.entries(BD.novos))(fs.existsSync(P+'/assets/aee-3d/'+f+'.jpg')?BL.push([f,n,t,b]):faltaB.push(f));
+for(const[t,arqs]of Object.entries(BD.existentes))for(const f of arqs){
+  if(!chavesDe[f])throw new Error('banco: '+f+' não está em fotos.js');if(!fs.existsSync(P+'/assets/aee-3d/'+f+'.jpg'))throw new Error('banco: falta '+f);
+  const ks=chavesDe[f];BL.push([f,BD.ROTULO[f]||picL[ks[0]],t,ks.map(k=>picL[k]).join(' ')])}
+if(faltaB.length)console.log('aviso: banco sem arquivo ainda ('+faltaB.length+'): '+faltaB.join(' '));
+const BANCO='const BANCO='+JSON.stringify(BL)+';\nconst BANCO_TEMAS='+JSON.stringify(BD.temas)+';\n';
+const BANCOJS=fs.readFileSync(S+'/aee/aee-banco.js','utf8');
+const js=jsBase+PIC+FOTOS+BANCO+GER+'\n'+motor+kitFn+POS+'\n'+ADAPT+'\n'+SOCIAL+'\n'+JOGOS+'\n'+BANCOJS+'\nrender();\n</script>\n</body>\n</html>\n';
 const og='https://doceriapedagogica.com/og/aee.jpg';
 const head=`<!DOCTYPE html>
 <html lang="pt-BR">
@@ -35,7 +45,7 @@ const head=`<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Recursos de AEE para Imprimir: Rotina Visual e Prancha de Comunicação | Doceria Pedagógica</title>
-<meta name="description" content="Recursos de AEE para imprimir com pictogramas: rotina visual, quadro primeiro e depois, passo a passo de higiene, prancha de comunicação alternativa, cartões de apoio, quadro de fichas e pareamento, histórias sociais, jogos de baixo estímulo e um adaptador de atividades com IA (leitura fácil e pictogramas). Sem pedir diagnóstico.">
+<meta name="description" content="Recursos de AEE para imprimir com pictogramas: rotina visual, quadro primeiro e depois, passo a passo de higiene, prancha de comunicação alternativa, cartões de apoio, quadro de fichas e pareamento, histórias sociais, jogos de baixo estímulo, banco de imagens em 3D e um adaptador de atividades com IA (leitura fácil e pictogramas). Sem pedir diagnóstico.">
 <link rel="canonical" href="https://doceriapedagogica.com/atividades-aee.html">
 <meta property="og:title" content="Recursos de AEE para Imprimir">
 <meta property="og:description" content="Rotina visual, prancha de comunicação, cartões de apoio e mais — com pictogramas consistentes, prontos para plastificar.">

@@ -4,7 +4,7 @@ css: `:root{--rosa:#6A4FD8;--rosa-bg:#EEE9FF}
 .eyebrow{border-color:rgba(106,79,216,.3);color:#6A4FD8}
 .seg button.sel{color:#45309E}
 .btn-print{box-shadow:0 5px 0 #45309E}
-.tabs{grid-template-columns:repeat(9,1fr)}
+.tabs{grid-template-columns:repeat(5,1fr)}
 @media(max-width:1000px){.tabs{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:560px){.tabs{grid-template-columns:repeat(2,1fr)}}
 /* painel */
@@ -14,6 +14,20 @@ css: `:root{--rosa:#6A4FD8;--rosa-bg:#EEE9FF}
 .pick button b{position:absolute;top:2px;left:4px;background:var(--rosa);color:#fff;border-radius:99px;font-size:11px;padding:0 6px}
 .mini{width:34px;height:34px}
 .pick2{grid-template-columns:repeat(2,1fr)}
+/* banco de imagens */
+.bk-busca{width:100%;border:2px solid #EEDFD0;border-radius:12px;padding:9px 12px;font:inherit;font-weight:700;background:#fff}
+.bk-temas{flex-wrap:wrap}.bk-temas button{flex:0 0 auto}
+.bk-pick{grid-template-columns:repeat(4,1fr);max-height:380px}.bk-pick img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:7px}
+.bk-folha{display:grid;gap:10px;justify-content:center;align-content:start}
+.bk-c{border:2px dashed #888;border-radius:12px;display:flex;flex-direction:column;align-items:center;padding:6px;gap:4px;text-align:center;font-weight:800;line-height:1.1;overflow:hidden}
+.bk-c img{object-fit:cover;border-radius:9px;flex:none}
+.bk-c span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bk-folha.t-p{grid-template-columns:repeat(4,162px)}.t-p .bk-c{height:172px}.t-p .bk-c img{width:118px;height:118px}.t-p .bk-c span{font-size:14px}
+.bk-folha.t-m{grid-template-columns:repeat(3,216px)}.t-m .bk-c{height:212px}.t-m .bk-c img{width:158px;height:158px}.t-m .bk-c span{font-size:18px}
+.bk-folha.t-g{grid-template-columns:repeat(2,320px)}.t-g .bk-c{height:282px}.t-g .bk-c img{width:220px;height:220px}.t-g .bk-c span{font-size:24px}
+.bk-folha.t-gg{grid-template-columns:440px}.t-gg .bk-c{height:420px}.t-gg .bk-c img{width:340px;height:340px}.t-gg .bk-c span{font-size:34px}
+.bk-folha.sem-nome .bk-c{justify-content:center}.sem-nome.t-p .bk-c img{width:150px;height:150px}.sem-nome.t-m .bk-c img{width:196px;height:196px}.sem-nome.t-g .bk-c img{width:266px;height:266px}.sem-nome.t-gg .bk-c img{width:400px;height:400px}
+.bk-vazio{flex:1;display:grid;place-items:center;text-align:center;font-size:22px;font-weight:700;color:#999;line-height:1.6}
 /* combinados (Educação Infantil) */
 .cb-lista{display:flex;flex-direction:column;gap:12px;margin-top:4px}
 .cb-lista.um{display:grid;grid-template-columns:1fr 1fr;gap:14px}.cb-lista.um.n1{grid-template-columns:1fr;justify-items:center}
@@ -191,7 +205,7 @@ hero: `<div class="hero">
       <div class="eyebrow">🧩 Central de AEE</div>
       <h1>Recursos de AEE <em>para imprimir</em></h1>
       <p>Rotina visual, quadro "primeiro → depois", passo a passo de higiene, prancha de comunicação, cartões de apoio, quadro de fichas e pareamento — com <b>pictogramas</b> ou <b>desenhos 3D</b>, separados para a <b>Educação Infantil (0 a 4 anos)</b> e para o <b>Fundamental</b>, com desfralde e combinados de convivência, e você ainda pode <b>usar as suas próprias fotos</b>. Tudo pronto para plastificar. <b>Novo:</b> a IA adapta qualquer atividade para o seu aluno, com leitura fácil e pictogramas, você monta <b>histórias sociais</b> para preparar o aluno para situações novas, e ele joga <b>jogos calmos na tela</b>.</p>
-      <div class="chips"><span>🎁 Comece grátis, sem cadastro</span><span>✨ Adaptador de atividades com IA</span><span>📘 Histórias sociais</span><span>🎮 Jogos de baixo estímulo</span><span>👶 Educação Infantil e Fundamental</span><span>🧸 Pictograma, desenho 3D ou a sua foto</span><span>🔒 Sem pedir diagnóstico</span><span>🔠 Opção caixa alta</span></div>
+      <div class="chips"><span>🎁 Comece grátis, sem cadastro</span><span>✨ Adaptador de atividades com IA</span><span>📘 Histórias sociais</span><span>🎮 Jogos de baixo estímulo</span><span>🖼️ Banco de imagens 3D</span><span>👶 Educação Infantil e Fundamental</span><span>🧸 Pictograma, desenho 3D ou a sua foto</span><span>🔒 Sem pedir diagnóstico</span><span>🔠 Opção caixa alta</span></div>
     </div>
     <div class="hero-art" aria-hidden="true">
       <div class="letra" style="--r:-8deg;background:#6A4FD8;left:2%;top:8%">🗓️</div>
