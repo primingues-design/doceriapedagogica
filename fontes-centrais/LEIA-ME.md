@@ -20,4 +20,4 @@ Central de AEE: `aee/aee-parts.js` (visual), `aee/aee-ger.js` (recursos da Fase 
 
 Mudou o `historia-body.html`? Rode **todos** os montadores, porque o código comum vai para todas.
 
-`ferramentas/`: servidor de prévia (`serve.js`), pins do Pinterest (`pins.js`, precisa de `sharp`), folha de contato de imagens (`sheet.js`) gerador de fotos de paisagem (`gen-paisagem.js`) e gerador dos desenhos 3D da AEE (`gen-aee-3d.js`), ambos usam a FAL_KEY do `.env.local`.
+`ferramentas/`: servidor de prévia (`serve.js`), pins do Pinterest (`pins.js`, precisa de `sharp`), folha de contato de imagens (`sheet.js`) gerador de fotos de paisagem (`gen-paisagem.js`) e geradores dos desenhos 3D da AEE (`gen-aee-3d.js` para objetos, `gen-cenas-3d.js` para cenas com a turma fixa a partir de `personagens-aee/`, `gen-roupa-3d.js` para abaixar/levantar a roupa), ambos usam a FAL_KEY do `.env.local`.

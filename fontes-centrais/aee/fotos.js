@@ -1,5 +1,7 @@
 // Desenhos 3D semirrealistas da Central de AEE (estilo filme de animação; gerados com Flux e curados).
 // [arquivo, chaves que usam o desenho, prompt]. Arquivos em public/assets/aee-3d/.
+// Desde 28/11 as figuras com pessoas usam PERSONAGENS FIXOS: o prompt que vale para elas está em cenas-3d.js
+// (gen-aee-3d.js pula esses arquivos e os que começam com '(').
 // (Até 27/11/2026 eram fotos realistas em assets/fotos-aee/; a professora pediu desenho 3D.)
 // Ficam como PICTOGRAMA, de propósito: conceitos abstratos (mais, acabou, agora não, estrela) e
 // higiene íntima (abaixar/levantar a roupa). Nunca geramos crianças dentro do banheiro ou em higiene íntima:
@@ -100,6 +102,13 @@ module.exports=[
  ['banana',['banana'],'single ripe yellow banana, '+OBJ],['uva',['uva'],'bunch of purple grapes, '+OBJ],['morango',['morango'],'fresh red strawberry, '+OBJ],
  ['carro',['carro'],'small red toy car seen from the side, '+OBJ],['sol',['sol'],'bright golden yellow sun with soft rays in a clear blue sky, cheerful, '+CENA],['flor',['flor'],'single pink gerbera daisy flower filling most of the frame, '+OBJ],
  ['premio',['premio'],'shiny golden trophy cup, '+OBJ],
+ // 28/11: conceitos que antes ficavam só em pictograma
+ ['estrela',['estrela'],'shiny golden five-pointed star with soft rounded edges, '+OBJ],
+ ['shorts',[],"pair of small children's dark green shorts lying flat, front view, "+OBJ],// base de abaixar/levantar (não aparece sozinha)
+ ['abaixar',['abaixar'],'(composição: shorts + seta para baixo — ver gen-roupa-3d.js; nunca criança)'],
+ ['levantar',['levantar'],'(composição: shorts + seta para cima — ver gen-roupa-3d.js; nunca criança)'],
+ ['mais',['mais'],'(personagem fixo: cenas-3d.js)'],['obrigado',['obrigado'],'(personagem fixo: cenas-3d.js)'],['porfavor',['porfavor'],'(personagem fixo: cenas-3d.js)'],
+ ['acabou',['acabou'],'(personagem fixo: cenas-3d.js)'],['agoranao',['agoranao'],'(personagem fixo: cenas-3d.js)'],
  // ── EDUCAÇÃO INFANTIL (0 a 4 anos) ──
  ['roda-historia',['rodahist'],'a kind teacher sitting on a low chair showing a big colorful picture book to a small group of '+BEBES+'sitting on a round carpet and listening, '+CENA],
  ['massinha',['massinha'],'colorful modeling clay pieces and simple clay shapes on a small wooden table, '+OBJ],
@@ -127,5 +136,5 @@ module.exports=[
  ['chamar-prof',['chamarprof'],'a toddler holding the hand of a kind teacher and pointing, asking for help, in a bright daycare playroom, '+CENA]];
 
 // reprovadas na curadoria: o pictograma é mais claro — ficam como pictograma também no modo desenho 3D
-const REPROVADAS=['escola','nao','quero','eu'];// texto em inglês, polegar errado, mãos estranhas, bloqueada pelo gerador
+const REPROVADAS=[];
 module.exports=module.exports.filter(x=>!REPROVADAS.includes(x[0]));

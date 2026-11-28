@@ -5,7 +5,9 @@
 const fs=require('fs');const path=require('path');const sharp=require('sharp');
 const[ENV,OUT,NC,...only]=process.argv.slice(2);const N=+NC||2;
 const KEY=(fs.readFileSync(ENV,'utf8').match(/^FAL_KEY=(.+)$/m)||[])[1].trim().replace(/^["']|["']$/g,'');
-const LISTA=require(path.join(__dirname,'..','aee','fotos.js'));
+// pula as cenas com personagem fixo (gen-cenas-3d.js) e as composições (prompt entre parênteses)
+const CENAS=new Set(require(path.join(__dirname,'..','aee','cenas-3d.js')).map(x=>x[0]));
+const LISTA=require(path.join(__dirname,'..','aee','fotos.js')).filter(x=>!CENAS.has(x[0])&&!x[2].startsWith('('));
 async function uma(arq,prompt,suf){
   for(let t=0;t<3;t++){try{
     const r=await fetch('https://fal.run/fal-ai/flux/schnell',{method:'POST',headers:{Authorization:'Key '+KEY,'Content-Type':'application/json'},body:JSON.stringify({prompt,image_size:'square_hd',num_images:1,seed:Math.random()*1e6|0})});
