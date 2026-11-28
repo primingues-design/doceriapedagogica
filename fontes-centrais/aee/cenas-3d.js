@@ -69,7 +69,7 @@ module.exports=[
  ['nao-bater',MB,NAO('Side view. The angry boy from the first image is hitting the girl from the second image on her arm with his open hand, his arm extended and his hand touching her arm. The girl is CRYING with tears, pulling away.')],
  ['nao-empurrar',MB,NAO('The angry boy from the first image pushes the girl from the second image with both hands on her back; she stumbles forward losing her balance, with a scared face.')],
  ['nao-cabelo',MB,NAO('Side view. The angry boy from the first image is pulling one of the braided pigtails of the girl from the second image with his hand. The girl is CRYING with tears and holding her head.')],
- ['nao-arrancar',MB,NAO('The angry boy from the first image grabs a yellow toy truck, yanking it out of the hands of the girl from the second image. The girl is CRYING with tears, reaching for the truck.')],
+ ['nao-arrancar',MB,NAO('The angry boy from the first image (short curly hair, NO ponytails, NO hair ties, yellow t-shirt, green shorts) grabs a yellow toy truck, yanking it out of the hands of the girl from the second image (braided pigtails with pink hair ties, pink t-shirt, denim skirt). The girl is CRYING with tears, reaching for the truck.')],
  ['nao-morder',MB,NAO('The angry boy from the first image is biting the forearm of the girl from the second image. The girl is CRYING with tears and pulling her arm away.')],
  ['nao-gritar',['menino-bravo'],'Change the image into a head and shoulders close-up of the same angry boy SHOUTING very loudly with his mouth wide open, hands beside his mouth, plain light cream background. Keep his face, curly hair and yellow t-shirt. '+FIM],
  // ══ BANCO DE IMAGENS — FASE 1 (29/11/2026): rotina de casa e da escola. Rótulos e temas em aee/banco.js ══

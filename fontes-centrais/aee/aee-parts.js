@@ -21,7 +21,7 @@ css: `:root{--rosa:#6A4FD8;--rosa-bg:#EEE9FF}
 .bk-folha{display:grid;gap:10px;justify-content:center;align-content:start}
 .bk-c{border:2px dashed #888;border-radius:12px;display:flex;flex-direction:column;align-items:center;padding:6px;gap:4px;text-align:center;font-weight:800;line-height:1.1;overflow:hidden}
 .bk-c img{object-fit:cover;border-radius:9px;flex:none}
-.bk-c span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bk-c span{line-height:1.25;flex:1;display:flex;align-items:center;justify-content:center;padding:0 2px}
 .bk-folha.t-p{grid-template-columns:repeat(4,162px)}.t-p .bk-c{height:172px}.t-p .bk-c img{width:118px;height:118px}.t-p .bk-c span{font-size:14px}
 .bk-folha.t-m{grid-template-columns:repeat(3,216px)}.t-m .bk-c{height:212px}.t-m .bk-c img{width:158px;height:158px}.t-m .bk-c span{font-size:18px}
 .bk-folha.t-g{grid-template-columns:repeat(2,320px)}.t-g .bk-c{height:282px}.t-g .bk-c img{width:220px;height:220px}.t-g .bk-c span{font-size:24px}

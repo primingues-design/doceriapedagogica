@@ -15,7 +15,16 @@ function bkBusca(v){BK.q=v;const g=document.getElementById('bkGrade');if(g)g.inn
 const bkGrade=()=>{const L=bkLista();return L.length?L.map(([f,n])=>{const i=BK.sel.indexOf(f);return `<button class="${i>=0?'sel':''}" onclick="bkToque('${f}')" title="${n}">${i>=0?'<b>'+(i+1)+'</b>':''}<img src="/assets/aee-3d/${f}.jpg" alt="" loading="lazy"><span>${n}</span></button>`}).join(''):'<p class="nota-p">Nenhuma figura com esse nome. Tente outra palavra.</p>'};
 function bkPaginas(){const por=BK_TAM[BK.tam][1];const fs=BK.sel.flatMap(f=>Array(BK.rep).fill(f));const pags=[];
   for(let i=0;i<fs.length;i+=por)pags.push(fs.slice(i,i+por));return pags}
-const bkCard=f=>{const[,n]=BK_MAP[f];return `<div class="bk-c t-${BK.tam} corte"><img src="/assets/aee-3d/${f}.jpg" alt="${n}">${BK.nome?`<span>${n}</span>`:''}</div>`};
+// o nome nunca é cortado: mede quantas linhas ele ocupa e, se precisar, diminui a figura (e, no limite, a letra)
+const BK_DIM={p:{w:146,h:172,img:118,fs:14},m:{w:200,h:212,img:158,fs:18},g:{w:304,h:282,img:220,fs:24},gg:{w:424,h:420,img:340,fs:34}};
+let bkCtx=null;
+function bkLinhas(t,fs,w){bkCtx=bkCtx||document.createElement('canvas').getContext('2d');bkCtx.font='800 '+fs+'px '+getComputedStyle(document.getElementById('paper')||document.body).fontFamily;
+  let n=1,lin='';for(const p of t.split(' ')){const tt=lin?lin+' '+p:p;if(bkCtx.measureText(tt).width*1.08>w&&lin){n++;lin=p}else lin=tt}return n}
+function bkMedida(n){const d=BK_DIM[BK.tam];const t=st.caixa==='MAI'?n.toUpperCase():n;let fs=d.fs;
+  for(let k=0;k<6;k++){const alt=bkLinhas(t,fs,d.w)*fs*1.25;const img=Math.floor(Math.min(d.img,d.h-28-alt));if(img>=d.img*0.62)return{img,fs};fs=Math.round(fs*0.9)}
+  return{img:Math.round(d.img*0.62),fs}}
+const bkCard=f=>{const[,n]=BK_MAP[f];if(!BK.nome)return `<div class="bk-c t-${BK.tam} corte"><img src="/assets/aee-3d/${f}.jpg" alt="${n}"></div>`;
+  const m=bkMedida(n);return `<div class="bk-c t-${BK.tam} corte"><img src="/assets/aee-3d/${f}.jpg" alt="${n}" style="width:${m.img}px;height:${m.img}px"><span style="font-size:${m.fs}px">${n}</span></div>`};
 const bkFolha=fs=>`<div class="bk-folha t-${BK.tam}${BK.nome?'':' sem-nome'}">${fs.map(bkCard).join('')}</div><div class="cred-p">Ilustrações 3D: Doceria Pedagógica · Recorte na linha tracejada e plastifique</div>`;
 GER.banco={i:'🖼️',n:'Banco de imagens',d:'figuras 3D para tudo',c:'#9333EA',qtd:false,
   opts:()=>{const n=bkPaginas().length;
