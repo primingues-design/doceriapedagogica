@@ -9,14 +9,14 @@ const JG_TEMAS={
  coisas:['🍎 Frutas e coisas',['maca','banana','uva','morango','carro','busao','sol','flor']],
  sentimentos:['😀 Sentimentos',['feliz','triste','bravo','medo','cansado']],
  escola:['✏️ Escola',['livro','lapis','bola','mochila','computador','onibus']]};
-const JG_SEQS=['maos','dentes','chegada','material'];// "ir ao banheiro" fica só na versão impressa
+const JG_SEQS=['maos','dentes','guardar','chegada','material'];// "ir ao banheiro" fica só na versão impressa
 const JG_JOGOS={
  igual:['🧩','Encontre o igual','Toque na figura igual à de cima.'],
  nome:['🔤','Qual é o nome?','Veja a figura e toque na palavra.'],
  onde:['👂','Onde está?','Ouça ou leia a palavra e toque na figura.'],
  passos:['🧼','Passo a passo','Toque nos passos na ordem certa.']};
 const J={tela:'menu',jogo:'igual',tema:'animais',seq:'maos',nop:3,img:'foto',som:false,voz:true,rodadas:6,caixa:false,r:0,q:null,feitos:[]};
-const jgImg=k=>MINHAS[k]?MINHAS[k]:(J.img==='foto'&&FOTOS[k])?`/assets/fotos-aee/${FOTOS[k]}.jpg`:`/assets/pictos/${PIC[k][1]}.svg`;
+const jgImg=k=>MINHAS[k]?MINHAS[k]:(J.img==='foto'&&FOTOS[k])?`/assets/aee-3d/${FOTOS[k]}.jpg`:`/assets/pictos/${PIC[k][1]}.svg`;
 const jgFoto=k=>!!(MINHAS[k]||(J.img==='foto'&&FOTOS[k]));
 const jgNome=k=>{const n=PIC[k][0];return J.caixa?n.toUpperCase():n};
 // voz: lê com calma, em português do Brasil (se o aparelho tiver a voz)
@@ -50,7 +50,7 @@ function jgMenu(){const ps=J.jogo==='passos';
        :`<div class="field"><label>Tema</label><div class="seg">${Object.entries(JG_TEMAS).map(([k,v])=>jgBtn('tema',k,v[0])).join('')}</div></div>
          <div class="field"><label>Opções na tela</label><div class="seg">${jgBtn('nop',2,'2')}${jgBtn('nop',3,'3')}${jgBtn('nop',4,'4')}</div></div>
          <div class="field"><label>Rodadas</label><div class="seg">${jgBtn('rodadas',4,'4')}${jgBtn('rodadas',6,'6')}${jgBtn('rodadas',10,'10')}</div></div>`}
-   <div class="field"><label>Imagens</label><div class="seg">${jgBtn('img','foto','📷 Foto')}${jgBtn('img','picto','🔣 Pictograma')}</div></div>
+   <div class="field"><label>Imagens</label><div class="seg">${jgBtn('img','foto','🧸 Desenho 3D')}${jgBtn('img','picto','🔣 Pictograma')}</div></div>
    <div class="field"><label>Voz</label><div class="seg">${jgBtn('voz',true,'🔈 Fala a palavra')}${jgBtn('voz',false,'Sem voz')}</div></div>
    <div class="field"><label>Som de acerto</label><div class="seg">${jgBtn('som',false,'Desligado')}${jgBtn('som',true,'🔔 Sininho baixo')}</div></div>
    ${J.jogo==='nome'||J.jogo==='onde'?`<div class="field"><label>Letra</label><div class="seg">${jgBtn('caixa',false,'Aa Normal')}${jgBtn('caixa',true,'AA Caixa alta')}</div></div>`:''}

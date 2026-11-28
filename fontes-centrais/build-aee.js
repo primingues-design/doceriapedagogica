@@ -16,8 +16,8 @@ const kitFn=cut('let kitAtual=null','render();\n</script>').split("dpCobrar('kit
 const L=require(S+'/aee/pictos.js');const hex=e=>[...e].map(c=>c.codePointAt(0)).filter(c=>c!==0xFE0F).map(c=>c.toString(16).toUpperCase()).join('-');
 for(const x of L)if(!fs.existsSync(P+'/assets/pictos/'+hex(x[2])+'.svg'))throw new Error('falta o pictograma de '+x[0]+' ('+hex(x[2])+')');
 const PIC='const PIC='+JSON.stringify(Object.fromEntries(L.map(x=>[x[0],[x[1],hex(x[2]),x[3]]])))+';\n';
-// fotos realistas: { chave: arquivo } — só as aprovadas na curadoria; o resto fica como pictograma
-const FL=require(S+'/aee/fotos.js');for(const x of FL)if(!fs.existsSync(P+'/assets/fotos-aee/'+x[0]+'.jpg'))throw new Error('falta a foto '+x[0]);
+// desenhos 3D (antes eram fotos realistas): { chave: arquivo } — só os aprovados na curadoria; o resto fica como pictograma
+const FL=require(S+'/aee/fotos.js');for(const x of FL)if(!fs.existsSync(P+'/assets/aee-3d/'+x[0]+'.jpg'))throw new Error('falta o desenho 3D '+x[0]);
 const FOTOS='const FOTOS='+JSON.stringify(Object.fromEntries(FL.flatMap(x=>x[1].map(k=>[k,x[0]]))))+';\n';
 // aee-pos.js entra depois do motor comum: embrulha o gerar() para desenhar o painel de imagens
 const POS=fs.readFileSync(S+'/aee/aee-pos.js','utf8');

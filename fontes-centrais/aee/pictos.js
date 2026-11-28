@@ -27,4 +27,13 @@ module.exports=[
  ['cachorro','Cachorro','🐶','par'],['gato','Gato','🐱','par'],['vaca','Vaca','🐮','par'],['porco','Porco','🐷','par'],['sapo','Sapo','🐸','par'],['leao','Leão','🦁','par'],['elefante','Elefante','🐘','par'],['peixe','Peixe','🐟','par'],
  ['maca','Maçã','🍎','par'],['banana','Banana','🍌','par'],['uva','Uva','🍇','par'],['morango','Morango','🍓','par'],['carro','Carro','🚗','par'],['busao','Ônibus','🚌','par'],['sol','Sol','☀️','par'],['flor','Flor','🌸','par'],
  // reforço (quadro de fichas)
- ['estrela','Estrela','⭐','ref'],['premio','Prêmio','🏆','ref']];
+ ['estrela','Estrela','⭐','ref'],['premio','Prêmio','🏆','ref'],
+ // educação infantil (0 a 4 anos): rotina
+ ['rodahist','Roda de história','📖','inf'],['massinha','Massinha','🟠','inf'],['almoco','Almoço','🍽️','inf'],['soninho','Hora do soninho','😴','inf'],['trocar','Trocar a fralda','🧷','inf'],['guardar','Guardar os brinquedos','🧺','inf'],
+ // desfralde e guardar os brinquedos (passos)
+ ['avisar','Pedir para ir ao banheiro','🙋','seq'],['penico','Usar o penico ou o vaso','🚽','seq'],
+ ['juntar','Juntar os brinquedos','🧸','seq'],['cesto','Colocar no cesto','🧺','seq'],['estante','Levar para a estante','🗄️','seq'],
+ // combinados de convivência (o não e o que fazer no lugar)
+ ['naobater','Não bater','👊','com'],['carinho','Fazer carinho','🤗','com'],['naoempurrar','Não empurrar','🫸','com'],['vez','Esperar a vez','🧍','com'],
+ ['naocabelo','Não puxar o cabelo','💇','com'],['abraco','Abraçar com cuidado','🫂','com'],['naoarrancar','Não arrancar o brinquedo do colega','🧸','com'],['emprestar','Pedir emprestado','🤝','com'],
+ ['naogritar','Não gritar','🗣️','com'],['baixinho','Falar baixinho','🤫','com'],['naomorder','Não morder','🦷','com'],['chamarprof','Chamar a professora','🙋','com']];

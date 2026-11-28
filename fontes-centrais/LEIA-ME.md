@@ -16,8 +16,8 @@ node fontes-centrais/build-religioso.js public fontes-centrais
 node fontes-centrais/build-aee.js public fontes-centrais
 ```
 
-Central de AEE: `aee/aee-parts.js` (visual), `aee/aee-ger.js` (recursos da Fase 1), `aee/aee-pos.js` (painel de imagens), `aee/aee-adapt.js` (Fase 2: adaptador de atividades com IA; divide as páginas medindo o que cabe), `aee/aee-social.js` (Fase 3: histórias sociais, 8 prontas + IA), `aee/aee-jogos.js` (Fase 3b: jogos de baixo estímulo na tela), `aee/pictos.js` e `aee/fotos.js`.
+Central de AEE: `aee/aee-parts.js` (visual), `aee/aee-ger.js` (recursos da Fase 1), `aee/aee-pos.js` (painel de imagens), `aee/aee-adapt.js` (Fase 2: adaptador de atividades com IA; divide as páginas medindo o que cabe), `aee/aee-social.js` (Fase 3: histórias sociais, 8 prontas + IA), `aee/aee-jogos.js` (Fase 3b: jogos de baixo estímulo na tela), `aee/pictos.js` e `aee/fotos.js` (desenhos 3D em `public/assets/aee-3d/`; a rotina tem Educação Infantil 0 a 4 anos, com combinados e desfralde, e EMEIF/EMEF).
 
 Mudou o `historia-body.html`? Rode **todos** os montadores, porque o código comum vai para todas.
 
-`ferramentas/`: servidor de prévia (`serve.js`), pins do Pinterest (`pins.js`, precisa de `sharp`), folha de contato de imagens (`sheet.js`) e gerador de fotos de paisagem (`gen-paisagem.js`, usa a FAL_KEY do `.env.local`).
+`ferramentas/`: servidor de prévia (`serve.js`), pins do Pinterest (`pins.js`, precisa de `sharp`), folha de contato de imagens (`sheet.js`) gerador de fotos de paisagem (`gen-paisagem.js`) e gerador dos desenhos 3D da AEE (`gen-aee-3d.js`), ambos usam a FAL_KEY do `.env.local`.

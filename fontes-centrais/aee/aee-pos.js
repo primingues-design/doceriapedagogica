@@ -1,4 +1,4 @@
-// ═══ Painel "Imagens": pictograma ou foto realista + "usar a minha foto" ═══
+// ═══ Painel "Imagens": pictograma ou desenho 3D + "usar a minha foto" ═══
 // Entra DEPOIS do motor comum: embrulha o gerar() para desenhar o painel com os cartões da folha atual.
 const _gerarComum=gerar;
 gerar=function(){USADOS.clear();_gerarComum();painelFotos()};
@@ -21,7 +21,7 @@ document.addEventListener('change',async e=>{
 function painelFotos(){
   const box=document.getElementById('fotosPanel');if(!box)return;
   const ks=[...USADOS].filter(k=>PIC[k]&&k!=='estrela');const minhas=Object.keys(MINHAS).length;
-  box.innerHTML=`<div class="field"><label>Imagens</label><div class="seg">${[['picto','🔣 Pictograma'],['foto','📷 Foto realista']].map(([k,n])=>`<button class="${st.estilo===k?'sel':''}" onclick="st.estilo='${k}';render()">${n}</button>`).join('')}</div>
+  box.innerHTML=`<div class="field"><label>Imagens</label><div class="seg">${[['picto','🔣 Pictograma'],['foto','🧸 Desenho 3D']].map(([k,n])=>`<button class="${st.estilo===k?'sel':''}" onclick="st.estilo='${k}';render()">${n}</button>`).join('')}</div>
     ${st.estilo==='foto'?'<div class="nota-p">Alguns conceitos (como "acabou" e "agora não") continuam como pictograma: a figura explica melhor.</div>':''}</div>
     <div class="field"><label>📷 Usar a minha foto</label><div class="nota-p">Troque um cartão por uma foto sua: o banheiro da escola, a mochila do aluno… <b>A foto fica só neste navegador</b> e não é enviada para a Doceria.</div>
     <div class="minhas">${ks.map(k=>`<div class="mi">${`<img class="mini${MINHAS[k]||(st.estilo==='foto'&&FOTOS[k])?' foto':''}" src="${fonteImg(k)}" alt="">`}<span>${PIC[k][0]}</span>${MINHAS[k]?`<button onclick="voltarFoto('${k}')" title="Voltar à figura padrão">↩</button>`:''}<button onclick="trocarFoto('${k}')">${MINHAS[k]?'Trocar':'📷'}</button></div>`).join('')}</div>

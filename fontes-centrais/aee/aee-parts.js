@@ -13,6 +13,21 @@ css: `:root{--rosa:#6A4FD8;--rosa-bg:#EEE9FF}
 .pick button.sel{border-color:var(--rosa);background:var(--rosa-bg)}
 .pick button b{position:absolute;top:2px;left:4px;background:var(--rosa);color:#fff;border-radius:99px;font-size:11px;padding:0 6px}
 .mini{width:34px;height:34px}
+.pick2{grid-template-columns:repeat(2,1fr)}
+/* combinados (Educação Infantil) */
+.cb-lista{display:flex;flex-direction:column;gap:12px;margin-top:4px}
+.cb-lista.um{display:grid;grid-template-columns:1fr 1fr;gap:14px}.cb-lista.um.n1{grid-template-columns:1fr;justify-items:center}
+.cb-l{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+.cb-seta{font-size:40px;color:#6A4FD8;font-weight:800}
+.pc.cb{position:relative;background:#fff;border-width:4px}
+.pc.cb.no{border-color:#D93B3B}.pc.cb.sim{border-color:#3E9B5B}
+.pc.cb::after{position:absolute;top:-12px;left:-12px;width:40px;height:40px;border-radius:50%;color:#fff;font-size:26px;font-weight:900;display:grid;place-items:center;line-height:1;border:3px solid #fff}
+.pc.cb.no::after{content:'✕';background:#D93B3B}.pc.cb.sim::after{content:'✓';background:#3E9B5B}
+.pc.cb.c1{font-size:26px}.pc.cb.c1 .pimg{width:200px;height:200px}
+.pc.cb.c2,.pc.cb.c3{flex-direction:row;justify-content:flex-start;text-align:left;gap:12px;font-size:21px;padding:8px 12px}
+.pc.cb.c2 .pimg{width:128px;height:128px;flex:none}.pc.cb.c3 .pimg{width:100px;height:100px;flex:none}
+.cb-lista.um .pc.cb.c1{width:70%}
+.cb-x,.cb-v{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;color:#fff;font-weight:900;font-size:15px}.cb-x{background:#D93B3B}.cb-v{background:#3E9B5B}
 .mini-btn{margin-top:8px;border:2px solid #EEDFD0;background:#fff;border-radius:10px;padding:5px 10px;font:inherit;font-weight:800;cursor:pointer}
 .sel-p{width:100%;border:2px solid #EEDFD0;border-radius:12px;padding:8px;font:inherit;font-weight:700;background:#fff}
 /* cartões de pictograma */
@@ -175,8 +190,8 @@ hero: `<div class="hero">
     <div>
       <div class="eyebrow">🧩 Central de AEE</div>
       <h1>Recursos de AEE <em>para imprimir</em></h1>
-      <p>Rotina visual, quadro "primeiro → depois", passo a passo de higiene, prancha de comunicação, cartões de apoio, quadro de fichas e pareamento — com <b>pictogramas</b> ou <b>fotos realistas</b>, e você ainda pode <b>usar as suas próprias fotos</b>. Tudo pronto para plastificar. <b>Novo:</b> a IA adapta qualquer atividade para o seu aluno, com leitura fácil e pictogramas, você monta <b>histórias sociais</b> para preparar o aluno para situações novas, e ele joga <b>jogos calmos na tela</b>.</p>
-      <div class="chips"><span>🎁 Comece grátis, sem cadastro</span><span>✨ Adaptador de atividades com IA</span><span>📘 Histórias sociais</span><span>🎮 Jogos de baixo estímulo</span><span>📷 Pictograma, foto ou a sua foto</span><span>🔒 Sem pedir diagnóstico</span><span>🔠 Opção caixa alta</span></div>
+      <p>Rotina visual, quadro "primeiro → depois", passo a passo de higiene, prancha de comunicação, cartões de apoio, quadro de fichas e pareamento — com <b>pictogramas</b> ou <b>desenhos 3D</b>, separados para a <b>Educação Infantil (0 a 4 anos)</b> e para o <b>Fundamental</b>, com desfralde e combinados de convivência, e você ainda pode <b>usar as suas próprias fotos</b>. Tudo pronto para plastificar. <b>Novo:</b> a IA adapta qualquer atividade para o seu aluno, com leitura fácil e pictogramas, você monta <b>histórias sociais</b> para preparar o aluno para situações novas, e ele joga <b>jogos calmos na tela</b>.</p>
+      <div class="chips"><span>🎁 Comece grátis, sem cadastro</span><span>✨ Adaptador de atividades com IA</span><span>📘 Histórias sociais</span><span>🎮 Jogos de baixo estímulo</span><span>👶 Educação Infantil e Fundamental</span><span>🧸 Pictograma, desenho 3D ou a sua foto</span><span>🔒 Sem pedir diagnóstico</span><span>🔠 Opção caixa alta</span></div>
     </div>
     <div class="hero-art" aria-hidden="true">
       <div class="letra" style="--r:-8deg;background:#6A4FD8;left:2%;top:8%">🗓️</div>
@@ -214,6 +229,7 @@ secoes: `<section id="geradores" style="padding-top:20px"><div class="wrap">
   <h2 class="sec-title">Kits completos para imprimir</h2>
   <p class="sec-sub">Conjuntos prontos para começar a semana. Imprimir o kit inteiro usa só 1 crédito.</p>
   <div class="cards">
+    <button class="card" onclick="abrirKit('infantil')" style="--sh:#FFF0D6;font:inherit;color:inherit;text-align:left;cursor:pointer"><div class="ic" style="background:#FFF0D6">👶</div><h3>Educação Infantil</h3><p>Rotina do dia, nossos combinados (não bater, não empurrar…), desfralde e guardar os brinquedos.</p><span class="tag" style="background:#FFF0D6;color:#9A5B00">👀 Ver o kit · 4 páginas</span></button>
     <button class="card" onclick="abrirKit('sala')" style="--sh:#EEE9FF;font:inherit;color:inherit;text-align:left;cursor:pointer"><div class="ic" style="background:#EEE9FF">🗓️</div><h3>Rotina da sala</h3><p>Rotina em lista e em tira, quadro "primeiro → depois" e quadro de fichas.</p><span class="tag" style="background:#EEE9FF;color:#45309E">👀 Ver o kit · 4 páginas</span></button>
     <button class="card" onclick="abrirKit('higiene')" style="--sh:#DDF7EE;font:inherit;color:inherit;text-align:left;cursor:pointer"><div class="ic" style="background:#DDF7EE">🧼</div><h3>Higiene passo a passo</h3><p>Lavar as mãos, escovar os dentes e ir ao banheiro, em tiras para a parede.</p><span class="tag" style="background:#DDF7EE;color:#1E8A72">👀 Ver o kit · 3 páginas</span></button>
     <button class="card" onclick="abrirKit('comunica')" style="--sh:#FDE3E6;font:inherit;color:inherit;text-align:left;cursor:pointer"><div class="ic" style="background:#FDE3E6">💬</div><h3>Comunicação</h3><p>Prancha com 20 figuras e os 8 cartões de apoio (espera, acabou, pausa…).</p><span class="tag" style="background:#FDE3E6;color:#A01528">👀 Ver o kit · 3 páginas</span></button>
@@ -234,8 +250,8 @@ secoes: `<section id="geradores" style="padding-top:20px"><div class="wrap">
   <details><summary>Como funciona o adaptador de atividades?</summary><p>Cole o texto de uma atividade (ou envie uma foto dela) e clique em "Adaptar com IA". A IA reescreve em <b>leitura fácil</b> (frases curtas, uma ideia por frase), coloca <b>pictogramas</b> nas palavras-chave e cria opções de resposta. Depois você escolhe, sem gastar outro crédito, <b>como o aluno responde</b> (circular, marcar X, apontar, recortar e colar ou escrever), quantas perguntas vão em cada página e se quer só as essenciais. A IA pode errar: revise sempre antes de imprimir. Não escreva o nome nem o diagnóstico do aluno.</p></details>
   <details><summary>O que é uma história social?</summary><p>É uma história curta, na primeira pessoa ("eu"), que explica com calma uma situação: o que vai acontecer, onde, quem estará lá e o que as pessoas sentem. Ela ajuda o aluno a se preparar para algo novo ou difícil, como ir ao dentista ou esperar a vez. A maioria das frases <b>descreve</b>; poucas frases sugerem o que fazer, sempre de forma positiva ("Eu posso respirar fundo"). Leia com o aluno alguns dias antes da situação. São 8 histórias prontas, e você pode criar outra com a IA.</p></details>
   <details><summary>O que são os jogos de baixo estímulo?</summary><p>São jogos simples para a tela: encontrar o igual, ligar figura e palavra, achar a figura pela palavra falada e montar um passo a passo. Eles têm cores calmas e uma tarefa por vez, sem cronômetro, sem placar e sem som de erro. Quando o aluno erra, a opção só fica clarinha; depois de duas tentativas, a resposta certa ganha um contorno de dica. Nada avança sozinho. São grátis e não usam crédito.</p></details>
-  <details><summary>Pictograma ou foto: qual usar?</summary><p>Depende do aluno. Muitos reconhecem primeiro a <b>foto</b> e, com o tempo, passam a entender o <b>pictograma</b>. Para quem precisa do mais concreto, use <b>a sua foto</b>: o banheiro da escola, a mochila do próprio aluno. Alguns conceitos abstratos, como "acabou" e "agora não", ficam sempre como pictograma, porque a figura explica melhor.</p></details>
-  <details><summary>As minhas fotos vão para a internet?</summary><p>Não. Quando você usa "Usar a minha foto", a imagem é reduzida e guardada <b>só neste navegador</b>, no seu computador ou celular. Ela não é enviada para a Doceria. Para apagar, use o botão "Apagar minhas fotos" no painel. As fotos realistas que já vêm no site mostram pessoas que não existem, criadas para a Doceria.</p></details>
+  <details><summary>Pictograma ou desenho 3D: qual usar?</summary><p>Depende do aluno. Muitos reconhecem primeiro uma figura mais <b>parecida com a realidade</b>, como o <b>desenho 3D</b>, e, com o tempo, passam a entender o <b>pictograma</b>. Para quem precisa do mais concreto, use <b>a sua foto</b>: o banheiro da escola, a mochila do próprio aluno. Alguns conceitos abstratos, como "acabou" e "agora não", ficam sempre como pictograma, porque a figura explica melhor.</p></details>
+  <details><summary>As minhas fotos vão para a internet?</summary><p>Não. Quando você usa "Usar a minha foto", a imagem é reduzida e guardada <b>só neste navegador</b>, no seu computador ou celular. Ela não é enviada para a Doceria. Para apagar, use o botão "Apagar minhas fotos" no painel. Os desenhos 3D que já vêm no site mostram personagens que não existem, criados para a Doceria.</p></details>
   <details><summary>Preciso informar o diagnóstico do aluno?</summary><p>Não. A Doceria não pede nem guarda diagnóstico ou dados de saúde. O nome do aluno só aparece se você escrever à mão na folha impressa.</p></details>
   <details><summary>De onde vêm os pictogramas?</summary><p>Do <a href="https://openmoji.org" target="_blank" rel="noopener">OpenMoji</a>, uma biblioteca aberta de pictogramas (licença CC BY-SA 4.0). Usamos sempre o mesmo desenho para a mesma palavra, porque a consistência é essencial para quem aprende por imagens.</p></details>
   <details><summary>Qual é a base legal do AEE?</summary><p>A Política Nacional de Educação Especial na Perspectiva da Educação Inclusiva (2008), a Lei Brasileira de Inclusão (Lei nº 13.146/2015) e o Decreto nº 7.611/2011, que trata do Atendimento Educacional Especializado.</p></details>
