@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Alfabetização EJA: Atividades para Imprimir | Doceria Pedagógica</title>
-<meta name="description" content="Atividades de alfabetização para EJA (jovens e adultos) para imprimir, sem infantilizar: ficha de dados, placas, mercado, dinheiro, famílias silábicas e leituras por tema, com gabarito.">
+<meta name="description" content="Atividades de alfabetização para EJA (jovens e adultos) para imprimir, sem infantilizar: ficha de dados, placas, mercado, dinheiro, famílias silábicas, leituras por tema, alfabetário e folhas de sílabas em PDF, com gabarito.">
 <link rel="canonical" href="https://doceriapedagogica.com/alfabetizacao-eja.html">
 <meta property="og:title" content="Alfabetização EJA: atividades para imprimir">
 <meta property="og:description" content="Palavras e situações do mundo adulto: trabalho, saúde, mercado, documentos e cidadania. Com letra grande e gabarito.">
@@ -240,6 +240,21 @@ body[data-caixa=MAI] .mx.big div{margin:5px 0;font-size:18px}
 .fi-o{display:flex;gap:10px;flex-wrap:wrap}
 .fi-o span{border:2px solid #333;border-radius:12px;padding:4px 12px;font-size:18px;font-weight:700}
 @media print{.print-area .paper:not(:last-child){break-after:page}}
+/* folhas prontas em PDF */
+.pdf-set{background:#fff;border-radius:24px;padding:22px;border:1px solid rgba(0,0,0,.05);box-shadow:0 7px 0 var(--sh,#F1E2D3);margin-bottom:26px}
+.pdf-set h3{margin:0 0 4px;font-size:22px;display:flex;align-items:center;gap:10px}.pdf-set h3 .ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:24px;flex:none}
+.pdf-set>p{color:var(--mut);font-weight:600;margin:0 0 16px}
+.pdf-mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}
+.pdf-mini button{border:2px solid #EEDFD0;background:#fff;border-radius:14px;padding:8px;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:6px;align-items:center;transition:transform .15s,border-color .15s}
+.pdf-mini button:hover{transform:translateY(-3px);border-color:var(--brand)}
+.pdf-mini img{width:100%;aspect-ratio:331/468;object-fit:cover;border-radius:8px;border:1px solid #eee}
+.pdf-mini b{font-size:14px;line-height:1.2;text-align:center}.pdf-mini small{color:var(--mut);font-weight:700;font-size:12px;text-align:center;line-height:1.2}
+.pv-ov{position:fixed;inset:0;background:rgba(20,20,30,.72);display:none;align-items:center;justify-content:center;z-index:1000;padding:16px}.pv-ov.show{display:flex}
+.pv-box{background:#fff;border-radius:20px;width:min(860px,100%);height:min(92vh,1100px);display:flex;flex-direction:column;overflow:hidden}
+.pv-top{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #eee;flex-wrap:wrap}.pv-top b{flex:1;font-size:17px;min-width:160px}
+.pv-top button,.pv-top a{border:none;border-radius:12px;padding:9px 14px;font:inherit;font-weight:800;cursor:pointer;text-decoration:none}
+.pv-dl{background:var(--brand);color:#fff}.pv-x{background:#f1f1f1;color:#333}.pv-ab{background:#f7f2ec;color:#333}
+.pv-img{flex:1;overflow:auto;background:#f4f1ec;display:flex;justify-content:center;padding:14px}.pv-img img{max-width:100%;height:auto;align-self:flex-start;box-shadow:0 4px 18px rgba(0,0,0,.15);background:#fff}
 </style>
 </head>
 <body>
@@ -322,6 +337,18 @@ body[data-caixa=MAI] .mx.big div{margin:5px 0;font-size:18px}
   </div>
   <div id="kitView"></div>
 </div></section>
+
+<!-- FOLHAS PRONTAS EM PDF -->
+<section id="folhas-prontas" style="padding-top:10px"><div class="wrap">
+  <div class="kicker">Folhas prontas em PDF</div>
+  <h2 class="sec-title">Alfabetário e atividades de sílabas</h2>
+  <p class="sec-sub">Fotos de objetos do dia a dia, sem nada infantil. Toque numa folha para ver a prévia. Para baixar, pedimos o e-mail e cada folha usa 1 crédito, como as outras atividades da Doceria.</p>
+  <div id="pdfSets"></div>
+</div></section>
+<div class="pv-ov" id="pvOv" onclick="if(event.target===this)pvFechar()"><div class="pv-box">
+  <div class="pv-top"><b id="pvTit">Prévia</b><button class="pv-dl" onclick="pvBaixar()">⬇ Baixar PDF (1 crédito)</button><button class="pv-x" onclick="pvFechar()">✕ Fechar</button></div>
+  <div class="pv-img"><img id="pvImg" alt="Prévia da folha"></div>
+</div></div>
 
 <!-- MAIS EJA -->
 <section id="jogos" style="padding-top:10px"><div class="wrap">
@@ -742,6 +769,37 @@ for(const T of TEMAS){KITS['tema-'+T.id]={t:T.t,paginas(){if(!this._c||this._k!=
 document.getElementById('temasGrid').innerHTML=TEMAS.map(T=>`<button class="card tema-card" onclick="abrirKit('tema-${T.id}')" style="--sh:${T.bg};font:inherit;color:inherit;text-align:left;cursor:pointer"><div class="ic" style="background:${T.bg}">${T.ic}</div><h3>${T.t}</h3><p>${T.texto[0]} ${T.texto[1]}</p><span class="tag" style="background:${T.bg};color:${T.cor}">📖 Ler e ver as atividades · ${KITS['tema-'+T.id].paginas().pg.length+1} páginas</span></button>`).join('');
 render();
 document.getElementById('tagFam').textContent='👀 Ver o kit · '+(LETRAS_FAM.length+1)+' páginas';
+
+// ── FOLHAS PRONTAS EM PDF (alfabetário, fale e pinte, encontre as sílabas) ──
+// Para acrescentar: coloque o PDF e a miniatura (mini/*.jpg) em /public/atividades/alfabetizacao-eja/<pasta>/ e um item aqui.
+// Prévia livre (miniatura). Baixar segue a regra do site: pede o e-mail e usa 1 crédito (dpCobrar);
+// a mesma folha baixada de novo na mesma visita não cobra outra vez.
+const PDF_BASE='/atividades/alfabetizacao-eja/';
+const NIVEIS=['Sílabas simples','Reforço: 2 e 3 sílabas','3 e 4 sílabas','Palavras curtas (1 a 3 sílabas)','Vogais e encontros vocálicos','Sílabas complexas','Revisão'];
+const PDF_SETS=[
+ {pasta:'alfabetario',ic:'🔤',cor:'#FFF0DE',titulo:'Alfabetário',desc:'Alfabeto com palavras-chave e fotos do cotidiano adulto: 2 letras por folha A4, 13 folhas. Bom para a parede da sala.',
+  itens:[['alfabetario-eja','Alfabetário completo','13 folhas']]},
+ {pasta:'fale-e-pinte',ic:'🗣️',cor:'#e3f1f0',titulo:'Fale e pinte',desc:'Consciência silábica: o aluno fala o nome da figura em voz alta e pinta um quadradinho para cada sílaba. 7 folhas + gabarito.',
+  itens:[...NIVEIS.map((n,i)=>['fale-e-pinte-folha-'+(i+1),'Folha '+(i+1),n]),['fale-e-pinte-gabarito','Gabarito','das 7 folhas']]},
+ {pasta:'encontre-as-silabas-corretas',ic:'🔍',cor:'#FDE4E4',titulo:'Encontre as sílabas corretas',desc:'O aluno pinta as sílabas que formam o nome da figura, no meio de sílabas parecidas, e depois escreve a palavra. 6 folhas + gabarito.',
+  itens:[...NIVEIS.slice(0,6).map((n,i)=>['encontre-as-silabas-folha-'+(i+1),'Folha '+(i+1),n]),['encontre-as-silabas-gabarito','Gabarito','das 6 folhas']]}];
+const pdfEsc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+document.getElementById('pdfSets').innerHTML=PDF_SETS.map(s=>`<div class="pdf-set" style="--sh:${s.cor}"><h3><span class="ic" style="background:${s.cor}">${s.ic}</span>${s.titulo}</h3><p>${s.desc}</p>
+  <div class="pdf-mini">${s.itens.map(([a,n,d])=>`<button onclick="pvAbrir('${s.pasta}/${a}','${pdfEsc(s.titulo+' · '+n)}')"><img src="${PDF_BASE}${s.pasta}/mini/${a}.jpg" alt="${pdfEsc(s.titulo+' – '+n)}" loading="lazy"><b>${n}</b><small>${d}</small></button>`).join('')}</div></div>`).join('');
+let pvAtual=null;
+function pdfLogado(){try{const s=JSON.parse(localStorage.getItem('sb-atkwvwhwbkerezdmipxw-auth-token'));return s&&(s.expires_at||0)>Date.now()/1000&&!!s.access_token&&!(s.user&&s.user.is_anonymous)}catch(e){return false}}
+function pvAbrir(arq,tit){pvAtual=arq;const url=PDF_BASE+arq+'.pdf';if(window.dpTrack)window.dpTrack('ver_previa',{item:'eja-alfab-'+arq.split('/')[1]});
+  document.getElementById('pvTit').textContent=tit;document.getElementById('pvImg').src=PDF_BASE+arq.split('/')[0]+'/mini/'+arq.split('/')[1]+'.jpg';
+  document.getElementById('pvOv').classList.add('show');document.body.style.overflow='hidden'}
+function pvFechar(){document.getElementById('pvOv').classList.remove('show');document.getElementById('pvImg').src='';document.body.style.overflow=''}
+const pdfPagos=new Set();
+function pdfEntregar(arq){const a=document.createElement('a');a.href=PDF_BASE+arq+'.pdf';a.download=arq.split('/')[1]+'.pdf';document.body.appendChild(a);a.click();a.remove()}
+async function pvBaixar(){if(!pvAtual)return;const arq=pvAtual;
+  if(!pdfLogado()){if(typeof window.dpEmailGate!=='function'){window.location.href='/conta.html';return}
+    const t=await window.dpEmailGate();if(!t&&!pdfLogado())return}
+  if(!pdfPagos.has(arq)){if(!(window.dpCobrar&&await window.dpCobrar('eja-pdf-'+arq.split('/')[1])))return;pdfPagos.add(arq)}
+  pdfEntregar(arq)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('pvOv').classList.contains('show'))pvFechar()});
 </script>
 <script src="/js/dp-auth.js"></script>
 </body>
