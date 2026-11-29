@@ -207,6 +207,8 @@ body[data-caixa=MAI] .mx.big div{margin:5px 0;font-size:18px}
 .placa.oct{clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);width:96px;height:96px;min-width:0;outline:none;border:0;font-size:24px}
 .placa.tri{clip-path:polygon(50% 0,100% 100%,0 100%);width:130px;height:96px;padding:36px 0 0;outline:none;border:0;font-size:18px}
 .placa.proib{border:6px solid #C62828;outline:none;border-radius:999px;width:100px;height:100px;min-width:0;font-size:13px;padding:8px}
+.placa-svg svg{height:118px;width:auto;display:block}
+.placas-nome .placa-svg svg{height:96px}
 .mx div{display:flex;align-items:center;gap:8px;font-size:17px;margin:5px 0}
 .ck{width:22px;height:22px;border:2px solid #333;border-radius:4px;flex:none}
 .mx.big div{font-size:20px;margin:8px 0}.mx.big .ck{width:26px;height:26px}
@@ -240,21 +242,12 @@ body[data-caixa=MAI] .mx.big div{margin:5px 0;font-size:18px}
 .fi-o{display:flex;gap:10px;flex-wrap:wrap}
 .fi-o span{border:2px solid #333;border-radius:12px;padding:4px 12px;font-size:18px;font-weight:700}
 @media print{.print-area .paper:not(:last-child){break-after:page}}
-/* folhas prontas em PDF */
-.pdf-set{background:#fff;border-radius:24px;padding:22px;border:1px solid rgba(0,0,0,.05);box-shadow:0 7px 0 var(--sh,#F1E2D3);margin-bottom:26px}
-.pdf-set h3{margin:0 0 4px;font-size:22px;display:flex;align-items:center;gap:10px}.pdf-set h3 .ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:24px;flex:none}
-.pdf-set>p{color:var(--mut);font-weight:600;margin:0 0 16px}
-.pdf-mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}
-.pdf-mini button{border:2px solid #EEDFD0;background:#fff;border-radius:14px;padding:8px;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:6px;align-items:center;transition:transform .15s,border-color .15s}
-.pdf-mini button:hover{transform:translateY(-3px);border-color:var(--brand)}
-.pdf-mini img{width:100%;aspect-ratio:331/468;object-fit:cover;border-radius:8px;border:1px solid #eee}
-.pdf-mini b{font-size:14px;line-height:1.2;text-align:center}.pdf-mini small{color:var(--mut);font-weight:700;font-size:12px;text-align:center;line-height:1.2}
-.pv-ov{position:fixed;inset:0;background:rgba(20,20,30,.72);display:none;align-items:center;justify-content:center;z-index:1000;padding:16px}.pv-ov.show{display:flex}
-.pv-box{background:#fff;border-radius:20px;width:min(860px,100%);height:min(92vh,1100px);display:flex;flex-direction:column;overflow:hidden}
-.pv-top{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #eee;flex-wrap:wrap}.pv-top b{flex:1;font-size:17px;min-width:160px}
-.pv-top button,.pv-top a{border:none;border-radius:12px;padding:9px 14px;font:inherit;font-weight:800;cursor:pointer;text-decoration:none}
-.pv-dl{background:var(--brand);color:#fff}.pv-x{background:#f1f1f1;color:#333}.pv-ab{background:#f7f2ec;color:#333}
-.pv-img{flex:1;overflow:auto;background:#f4f1ec;display:flex;justify-content:center;padding:14px}.pv-img img{max-width:100%;height:auto;align-self:flex-start;box-shadow:0 4px 18px rgba(0,0,0,.15);background:#fff}
+/* folhas prontas em PDF (botões Alfabetário para EJA, Consciência silábica e Encontre as sílabas) */
+.pdf-paper{padding:0 !important}.pdf-paper .pfoot{display:none}
+.pdf-pg{flex:1;display:flex;align-items:center;justify-content:center;color:#999;font-weight:700;font-family:Nunito,sans-serif;min-height:0}
+.pdf-pg canvas{width:100%;height:100%;object-fit:contain;display:block}
+.pdf-nota{font-size:13px;color:var(--mut);font-weight:600;line-height:1.4}
+.mini-btn-pdf{border:2px solid #EEDFD0;background:#fff;border-radius:12px;padding:9px 12px;font:inherit;font-weight:800;cursor:pointer;width:100%;margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -332,23 +325,11 @@ body[data-caixa=MAI] .mx.big div{margin:5px 0;font-size:18px}
   <p class="sec-sub">Materiais completos sobre situações reais, prontos para a semana. Imprimir o kit inteiro usa só 1 crédito.</p>
   <div class="cards">
     <button class="card" onclick="abrirKit('mercado')" style="--sh:#FFF0DE;font:inherit;color:inherit;text-align:left;cursor:pointer"><div class="ic" style="background:#FFF0DE">🛒</div><h3>Ida ao mercado</h3><p>Ofertas com preços, perguntas de troco, lista de compras e sílabas dos produtos + gabarito.</p><span class="tag" style="background:#FFF0DE;color:#9A5418">👀 Ver o kit · 4 páginas</span></button>
-    <button class="card" onclick="abrirKit('placas')" style="--sh:#FDE4E4;font:inherit;color:inherit;text-align:left;cursor:pointer"><div class="ic" style="background:#FDE4E4">🚏</div><h3>Placas e avisos da cidade</h3><p>10 placas do dia a dia (PARE, SAÍDA, FARMÁCIA…) para ler, entender e copiar + gabarito.</p><span class="tag" style="background:#FDE4E4;color:#B71C1C">👀 Ver o kit · 4 páginas</span></button>
+    <button class="card" onclick="abrirKit('placas')" style="--sh:#FDE4E4;font:inherit;color:inherit;text-align:left;cursor:pointer"><div class="ic" style="background:#FDE4E4">🚏</div><h3>Placas e avisos da cidade</h3><p>10 placas oficiais de trânsito e de segurança para reconhecer o símbolo, entender e escrever o nome + gabarito.</p><span class="tag" style="background:#FDE4E4;color:#B71C1C">👀 Ver o kit · 4 páginas</span></button>
     <button class="card" onclick="abrirKit('familias')" style="--sh:#e3f1f0;font:inherit;color:inherit;text-align:left;cursor:pointer"><div class="ic" style="background:#e3f1f0">🧩</div><h3>Famílias silábicas</h3><p>Uma folha por família, só com palavras do mundo adulto + gabarito.</p><span class="tag" style="background:#e3f1f0;color:#1d4e4e" id="tagFam">👀 Ver o kit</span></button>
   </div>
   <div id="kitView"></div>
 </div></section>
-
-<!-- FOLHAS PRONTAS EM PDF -->
-<section id="folhas-prontas" style="padding-top:10px"><div class="wrap">
-  <div class="kicker">Folhas prontas em PDF</div>
-  <h2 class="sec-title">Alfabetário e atividades de sílabas</h2>
-  <p class="sec-sub">Fotos de objetos do dia a dia, sem nada infantil. Toque numa folha para ver a prévia. Para baixar, pedimos o e-mail e cada folha usa 1 crédito, como as outras atividades da Doceria.</p>
-  <div id="pdfSets"></div>
-</div></section>
-<div class="pv-ov" id="pvOv" onclick="if(event.target===this)pvFechar()"><div class="pv-box">
-  <div class="pv-top"><b id="pvTit">Prévia</b><button class="pv-dl" onclick="pvBaixar()">⬇ Baixar PDF (1 crédito)</button><button class="pv-x" onclick="pvFechar()">✕ Fechar</button></div>
-  <div class="pv-img"><img id="pvImg" alt="Prévia da folha"></div>
-</div></div>
 
 <!-- MAIS EJA -->
 <section id="jogos" style="padding-top:10px"><div class="wrap">
@@ -503,19 +484,52 @@ st.rl=LETRAS_RODA.includes('F')?'F':LETRAS_RODA[0];st.dg='LH NH CH';
 
 // ── EJA: geradores da vida real ──
 const dinheiro=v=>'R$ '+v.toFixed(2).replace('.',',');
+// PLACAS OFICIAIS (pesquisa de 29/11/2026). O objetivo é RECONHECER O SÍMBOLO: na rua quase nenhuma placa vem escrita.
+// Só têm texto as placas que oficialmente têm texto (PARE e SAÍDA), sempre em maiúsculas como na placa real. Fontes:
+//  · CONTRAN, Manual Brasileiro de Sinalização de Trânsito, Vol. I Regulamentação (2022): R-1 octógono vermelho, orla interna e letras
+//    brancas; R-2 triângulo de fundo branco e orla vermelha; demais (R-6a) círculo de fundo branco, orla e tarja vermelhas, símbolo preto.
+//  · CET-SP MSU Advertência (segue o CONTRAN): losango, fundo e orla externa amarelos, orla interna e símbolo pretos, sem texto (A-14, A-18, A-32b).
+//  · ABNT NBR 16820:2020 (via CBMERJ NT 2-05:2023): P-1 proibido fumar = círculo branco, pictograma preto, faixa e barra vermelhas;
+//    S-12 saída de emergência = retângulo verde com pictograma e a mensagem "SAÍDA"; A-5 choque elétrico = triângulo de faixa preta,
+//    fundo fotoluminescente, pictograma preto.  · ABNT NBR 9050: Símbolo Internacional de Acesso (cadeira de rodas branca em fundo azul).
+// [nome, -, -, -, opções (a 1ª é a certa)]
 const PLACAS=[
- ['PARE','#C62828','#fff','oct',['O carro deve parar','Pode seguir sem parar','Proibido estacionar']],
- ['SAÍDA','#2E7D32','#fff','ret',['Por aqui se sai do lugar','Por aqui se entra','Aqui fica o banheiro']],
- ['ENTRADA','#1565C0','#fff','ret',['Por aqui se entra','Por aqui se sai','O lugar está fechado']],
- ['FARMÁCIA','#2E7D32','#fff','ret',['Lugar que vende remédio','Lugar que vende pão','Oficina de carro']],
- ['BANHEIRO','#37474F','#fff','ret',['Lugar para usar o sanitário','Lugar para comer','Lugar para dormir']],
- ['PROIBIDO FUMAR','#fff','#C62828','proib',['Não pode fumar aqui','Pode fumar aqui','Aqui vende cigarro']],
- ['PONTO DE ÔNIBUS','#1565C0','#fff','ret',['Lugar para esperar o ônibus','Garagem de carros','Posto de gasolina']],
- ['FECHADO','#6D4C41','#fff','ret',['O lugar não está atendendo','O lugar está atendendo','O lugar mudou de endereço']],
- ['SILÊNCIO','#FFF8E1','#3E2723','ret',['Fale baixo','Pode falar alto','Pode ligar o som']],
- ['PERIGO','#FBC02D','#111','tri',['Cuidado: tem risco aqui','Lugar sem nenhum risco','Lugar para descansar']],
+ ['PARE','','','',['O carro deve parar','Pode seguir sem parar','Proibido estacionar']],
+ ['DÊ A PREFERÊNCIA','','','',['Deixe passar quem vem na outra rua','Pode passar na frente','Proibido virar']],
+ ['PROIBIDO ESTACIONAR','','','',['Não pode estacionar aqui','Pode estacionar aqui','Ponto de táxi']],
+ ['FAIXA DE PEDESTRES','','','',['Atenção: faixa de pedestres à frente','Proibido andar a pé','Ponto de ônibus']],
+ ['LOMBADA','','','',['Atenção: lombada à frente','A rua acabou','Pista para bicicletas']],
+ ['SEMÁFORO','','','',['Atenção: semáforo à frente','Proibido seguir em frente','Posto de gasolina']],
+ ['SAÍDA DE EMERGÊNCIA','','','',['Por aqui se sai em caso de emergência','Por aqui se entra','Aqui fica o banheiro']],
+ ['PROIBIDO FUMAR','','','',['Não pode fumar aqui','Pode fumar aqui','Aqui vende cigarro']],
+ ['CHOQUE ELÉTRICO','','','',['Cuidado: risco de choque elétrico','Tomada para carregar o celular','Lâmpada queimada']],
+ ['ACESSIBILIDADE','','','',['Lugar acessível para pessoas com deficiência','Proibido cadeira de rodas','Hospital']],
 ];
-const placaHTML=([t,bg,fg,f])=>`<div class="placa ${f}" style="background:${bg};color:${fg}">${cx(t)}</div>`;
+const PL_TXT=(t,x,y,tam,cor,max)=>{const est=t.length*tam*0.8;return `<text x="${x}" y="${y}" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="${tam}" fill="${cor}"${est>max?` textLength="${max}" lengthAdjust="spacingAndGlyphs"`:''}>${t}</text>`};
+// losango de advertência: fundo e orla externa amarelos, orla interna preta
+const PL_LOSANGO=s=>`<polygon points="120,4 196,80 120,156 44,80" fill="#FFCC00" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/><polygon points="120,15 185,80 120,145 55,80" fill="none" stroke="#111" stroke-width="5" stroke-linejoin="round"/>${s}`;
+const PL_SIMB={
+ 'PARE':()=>`<polygon points="91.7,11.6 148.3,11.6 188.4,51.7 188.4,108.3 148.3,148.4 91.7,148.4 51.6,108.3 51.6,51.7" fill="#C62828" stroke="#C62828" stroke-width="2"/>
+   <polygon points="94.4,18 145.6,18 182,54.4 182,105.6 145.6,142 94.4,142 58,105.6 58,54.4" fill="none" stroke="#fff" stroke-width="4"/>${PL_TXT('PARE',120,95,40,'#fff',112)}`,
+ 'DÊ A PREFERÊNCIA':()=>`<polygon points="30,14 210,14 120,154" fill="#C62828" stroke="#C62828" stroke-width="6" stroke-linejoin="round"/><polygon points="64,33 176,33 120,121" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>`,
+ 'PROIBIDO ESTACIONAR':()=>`<circle cx="120" cy="80" r="70" fill="#C62828"/><circle cx="120" cy="80" r="56" fill="#fff"/>
+   <text x="120" y="107" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="76" fill="#111">E</text><path d="M80 40 L160 120" stroke="#C62828" stroke-width="13"/>`,
+ 'FAIXA DE PEDESTRES':()=>PL_LOSANGO(`<g fill="#111"><circle cx="122" cy="44" r="8"/><path d="M116 56 h12 l6 22 -5 2 -5 -14 -3 16 8 14 -5 3 -9 -15 -6 15 -5 -2 6 -18 z"/>
+   <path d="M114 60 l-12 14 4 3 10 -11 z"/><rect x="92" y="110" width="8" height="14"/><rect x="105" y="110" width="8" height="14"/><rect x="118" y="110" width="8" height="14"/><rect x="131" y="110" width="8" height="14"/><rect x="144" y="110" width="8" height="14"/></g>`),
+ 'LOMBADA':()=>PL_LOSANGO(`<path d="M72 112 H98 Q120 72 142 112 H168 V120 H72 Z" fill="#111"/>`),
+ 'SEMÁFORO':()=>PL_LOSANGO(`<rect x="104" y="38" width="32" height="86" rx="7" fill="#111"/><circle cx="120" cy="54" r="10" fill="#E53935"/><circle cx="120" cy="81" r="10" fill="#FDD835"/><circle cx="120" cy="108" r="10" fill="#43A047"/>`),
+ 'SAÍDA DE EMERGÊNCIA':()=>`<rect x="6" y="6" width="228" height="148" rx="8" fill="#00703C" stroke="#222" stroke-width="2"/>
+   <rect x="148" y="20" width="56" height="84" fill="#fff"/><rect x="156" y="28" width="40" height="76" fill="#00703C"/>
+   <circle cx="104" cy="30" r="10" fill="#fff"/><g stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M98 43 L86 70"/><path d="M96 49 L112 57 L124 50"/><path d="M96 49 L80 55 L72 49"/><path d="M86 70 L104 82 L102 101"/><path d="M86 70 L76 86 L58 90"/></g>${PL_TXT('SAÍDA',120,140,30,'#fff',150)}`,
+ 'PROIBIDO FUMAR':()=>`<circle cx="120" cy="80" r="70" fill="#fff" stroke="#C62828" stroke-width="13"/>
+   <path d="M74 66 q-7 -8 0 -16 q7 -8 0 -16" stroke="#111" stroke-width="4" fill="none" stroke-linecap="round"/>
+   <rect x="72" y="76" width="74" height="16" fill="#fff" stroke="#111" stroke-width="4"/><rect x="146" y="76" width="22" height="16" fill="#111"/>
+   <path d="M71 31 L169 129" stroke="#C62828" stroke-width="13"/>`,
+ 'CHOQUE ELÉTRICO':()=>`<path d="M120 12 L200 146 H40 Z" fill="#F2F5B8" stroke="#111" stroke-width="10" stroke-linejoin="round"/>
+   <path d="M128 50 L104 98 H122 L110 132 L144 86 H126 L138 50 Z" fill="#111"/>`,
+ 'ACESSIBILIDADE':()=>`<rect x="50" y="10" width="140" height="140" rx="6" fill="#1452A0"/><g fill="#fff"><circle cx="114" cy="34" r="10"/></g>
+   <g stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M112 50 V86 H144 L156 118"/><path d="M112 66 H138"/><path d="M98 76 a30 30 0 1 0 44 34"/></g>`};
+const placaHTML=p=>`<div class="placa-svg"><svg viewBox="0 0 240 160" role="img" aria-label="Placa: ${p[0]}" xmlns="http://www.w3.org/2000/svg">${PL_SIMB[p[0]]()}</svg></div>`;
 const PRODUTOS=`ARROZ 🍚 5 9|LEITE 🥛 4 7|PÃO 🍞 6 12|CAFÉ ☕ 12 20|BANANA 🍌 4 8|TOMATE 🍅 5 10|OVOS 🥚 8 15|CARNE 🥩 25 45|SABÃO 🧼 3 8|MACARRÃO 🍝 4 8|QUEIJO 🧀 20 38|FRANGO 🍗 12 22|BATATA 🥔 4 9|CEBOLA 🧅 4 8|MAÇÃ 🍎 6 12`.split('|').map(s=>{const[n,f,lo,hi]=s.split(' ');return{n,f,lo:+lo,hi:+hi}});
 function encarte(itens){return '<div class="encarte"><div class="enc-h">🛒 OFERTAS DO MERCADO</div><div class="enc-g">'+itens.map(p=>`<div class="enc-i"><span class="fig">${p.f}</span><b>${cx(p.n)}</b><span class="preco">${dinheiro(p.v)}</span></div>`).join('')+'</div></div>'}
 function questoesCompras(it){const[a,b,c]=it;const mais=a.v>=b.v?a:b;const barato=it.reduce((m,p)=>p.v<m.v?p:m);const soma=b.v+c.v;
@@ -738,7 +752,7 @@ const KITS={
   placas:{t:'Placas e avisos da cidade',paginas(){const pg=[];
     for(let i=0;i<PLACAS.length;i+=5){pg.push(head('Placas e avisos da cidade','Leia a placa e marque com <b>X</b> o que ela quer dizer.')+'<div class="g1">'+
       PLACAS.slice(i,i+5).map((p,k)=>{const r=(i+k)%3;const o=p[4].map((_,j)=>p[4][(j+r)%3]);return `<div class="item">${placaHTML(p)}<div class="mx">${o.map(x=>`<div><span class="ck"></span>${cx(x)}</div>`).join('')}</div></div>`}).join('')+'</div>')}
-    pg.push(head('Copie as placas','Copie o nome de cada placa na linha.')+'<div class="g2">'+PLACAS.map(p=>`<div class="item" style="flex-direction:column;align-items:stretch">${placaHTML(p)}<div class="linha-c" style="margin-top:10px"></div></div>`).join('')+'</div>');
+    pg.push(head('Escreva o nome da placa','Use as palavras do quadro e <b>escreva</b> o nome de cada placa na linha.')+'<div class="bank" style="margin-bottom:12px">'+emb(PLACAS.map(p=>p[0])).map(n=>`<span>${cx(n)}</span>`).join('')+'</div><div class="g2 placas-nome">'+PLACAS.map(p=>`<div class="item" style="flex-direction:column;align-items:stretch">${placaHTML(p)}<div class="linha-c" style="margin-top:6px"></div></div>`).join('')+'</div>');
     return{pg,gab:PLACAS.map(p=>`${cx(p[0])}: ${cx(p[4][0])}`).join('<br>')}}},
   familias:{t:'Famílias silábicas',paginas(){const pg=[],gab=[];
     for(const L of LETRAS_FAM){const f=famDe(L);const ps=palavrasFam(L).slice(0,8);
@@ -770,36 +784,82 @@ document.getElementById('temasGrid').innerHTML=TEMAS.map(T=>`<button class="card
 render();
 document.getElementById('tagFam').textContent='👀 Ver o kit · '+(LETRAS_FAM.length+1)+' páginas';
 
-// ── FOLHAS PRONTAS EM PDF (alfabetário, fale e pinte, encontre as sílabas) ──
-// Para acrescentar: coloque o PDF e a miniatura (mini/*.jpg) em /public/atividades/alfabetizacao-eja/<pasta>/ e um item aqui.
-// Prévia livre (miniatura). Baixar segue a regra do site: pede o e-mail e usa 1 crédito (dpCobrar);
-// a mesma folha baixada de novo na mesma visita não cobra outra vez.
+// ── FOLHAS PRONTAS EM PDF: 3 botões nas abas do topo ──
+// A folha escolhida é desenhada no papel da prévia (pdf.js, só quando a aba abre), com a marca d'água da Doceria.
+//
+// COMO ACRESCENTAR UMA ATIVIDADE NOVA (ex.: outra de consciência silábica):
+//   1) coloque os PDFs em /public/atividades/alfabetizacao-eja/<pasta>/  (folha-1.pdf, folha-2.pdf… e, se tiver, o gabarito)
+//   2) acrescente um item em PDF_ATIV (nome, pasta, como se chamam os arquivos, quantas folhas, níveis)
+//   3) ponha a chave dela na lista "ativs" do botão certo em PDF_ABAS (com 2 ou mais, aparece a escolha "Atividade")
+//   Para um botão novo, acrescente um item em PDF_ABAS: ele entra sozinho nas abas.
+//
+// Baixar segue a regra do site: pede o e-mail e usa 1 crédito (dpCobrar). A mesma folha na mesma visita não cobra de novo;
+// o gabarito sai grátis depois que uma folha daquela atividade foi paga.
 const PDF_BASE='/atividades/alfabetizacao-eja/';
-const NIVEIS=['Sílabas simples','Reforço: 2 e 3 sílabas','3 e 4 sílabas','Palavras curtas (1 a 3 sílabas)','Vogais e encontros vocálicos','Sílabas complexas','Revisão'];
-const PDF_SETS=[
- {pasta:'alfabetario',ic:'🔤',cor:'#FFF0DE',titulo:'Alfabetário',desc:'Alfabeto com palavras-chave e fotos do cotidiano adulto: 2 letras por folha A4, 13 folhas. Bom para a parede da sala.',
-  itens:[['alfabetario-eja','Alfabetário completo','13 folhas']]},
- {pasta:'fale-e-pinte',ic:'🗣️',cor:'#e3f1f0',titulo:'Fale e pinte',desc:'Consciência silábica: o aluno fala o nome da figura em voz alta e pinta um quadradinho para cada sílaba. 7 folhas + gabarito.',
-  itens:[...NIVEIS.map((n,i)=>['fale-e-pinte-folha-'+(i+1),'Folha '+(i+1),n]),['fale-e-pinte-gabarito','Gabarito','das 7 folhas']]},
- {pasta:'encontre-as-silabas-corretas',ic:'🔍',cor:'#FDE4E4',titulo:'Encontre as sílabas corretas',desc:'O aluno pinta as sílabas que formam o nome da figura, no meio de sílabas parecidas, e depois escreve a palavra. 6 folhas + gabarito.',
-  itens:[...NIVEIS.slice(0,6).map((n,i)=>['encontre-as-silabas-folha-'+(i+1),'Folha '+(i+1),n]),['encontre-as-silabas-gabarito','Gabarito','das 6 folhas']]}];
-const pdfEsc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-document.getElementById('pdfSets').innerHTML=PDF_SETS.map(s=>`<div class="pdf-set" style="--sh:${s.cor}"><h3><span class="ic" style="background:${s.cor}">${s.ic}</span>${s.titulo}</h3><p>${s.desc}</p>
-  <div class="pdf-mini">${s.itens.map(([a,n,d])=>`<button onclick="pvAbrir('${s.pasta}/${a}','${pdfEsc(s.titulo+' · '+n)}')"><img src="${PDF_BASE}${s.pasta}/mini/${a}.jpg" alt="${pdfEsc(s.titulo+' – '+n)}" loading="lazy"><b>${n}</b><small>${d}</small></button>`).join('')}</div></div>`).join('');
-let pvAtual=null;
+const NIVEIS_SIL=['Sílabas simples','Reforço: 2 e 3 sílabas','3 e 4 sílabas','Palavras curtas (1 a 3 sílabas)','Vogais e encontros vocálicos','Sílabas complexas','Revisão'];
+const PDF_ATIV={
+ alfabetario:{t:'Alfabetário para EJA',pasta:'alfabetario',arquivo:'alfabetario-eja',paginas:13,
+   rotulos:['A e B','C e D','E e F','G e H','I e J','K e L','M e N','O e P','Q e R','S e T','U e V','W e X','Y e Z'],escolha:'Folha (2 letras por folha)',
+   d:'Alfabeto com palavras-chave e fotos do cotidiano adulto. Bom para a parede da sala.'},
+ fale:{t:'Fale e pinte',pasta:'fale-e-pinte',arq:i=>'fale-e-pinte-folha-'+i,gab:'fale-e-pinte-gabarito',n:7,rotulos:NIVEIS_SIL,
+   d:'O aluno fala o nome da figura em voz alta e pinta um quadradinho para cada sílaba que ouvir.'},
+ encontre:{t:'Encontre as sílabas',pasta:'encontre-as-silabas-corretas',arq:i=>'encontre-as-silabas-folha-'+i,gab:'encontre-as-silabas-gabarito',n:6,rotulos:NIVEIS_SIL,
+   d:'O aluno pinta as sílabas que formam o nome da figura, no meio de sílabas parecidas, e depois escreve a palavra.'}};
+const PDF_ABAS={
+ alfabetario:{i:'🔤',n:'Alfabetário para EJA',d:'A a Z com fotos',c:'#D35400',ativs:['alfabetario']},
+ consciencia:{i:'🗣️',n:'Consciência silábica',d:'fale e pinte',c:'#16808A',ativs:['fale']},
+ encontre:{i:'🔍',n:'Encontre as sílabas',d:'pinte e escreva',c:'#B83280',ativs:['encontre']}};
+// o que está escolhido em cada botão: {ativ, folha}
+const PDF_ST=Object.fromEntries(Object.entries(PDF_ABAS).map(([k,a])=>[k,{ativ:a.ativs[0],folha:1}]));
+// a folha do botão aberto: {pasta, arq (sem .pdf), pag (página dentro do PDF), gab}
+function pdfFolha(){const s=PDF_ST[st.g],A=PDF_ATIV[s.ativ];
+  if(A.arquivo)return{pasta:A.pasta,arq:A.arquivo,pag:s.folha,gab:A.gab};   // um PDF com várias páginas (alfabetário)
+  return{pasta:A.pasta,arq:A.arq(s.folha),pag:1,gab:A.gab}}                   // um PDF por folha
+const pdfQtd=A=>A.arquivo?A.paginas:A.n;
+const pdfSeg=(itens,atual,campo)=>`<div class="seg">${itens.map(([v,t])=>`<button class="${atual===v?'sel':''}" onclick="pdfSet('${campo}',${JSON.stringify(v).replace(/"/g,"'")})">${t}</button>`).join('')}</div>`;
+function pdfSet(campo,v){const s=PDF_ST[st.g];s[campo]=v;if(campo==='ativ')s.folha=1;render()}
+const PDF_NOTA='<div class="pdf-nota">📄 Folha pronta em PDF, com fotos do dia a dia. Para baixar, pedimos o e-mail e usa 1 crédito, como as outras folhas.</div>';
+for(const[k,aba]of Object.entries(PDF_ABAS)){
+  GER[k]={i:aba.i,n:aba.n,d:aba.d,c:aba.c,pdf:true,
+    opts:()=>{const s=PDF_ST[k],A=PDF_ATIV[s.ativ];
+      return (aba.ativs.length>1?`<div class="field"><label>Atividade</label>${pdfSeg(aba.ativs.map(a=>[a,PDF_ATIV[a].t]),s.ativ,'ativ')}</div>`:'')+
+        `<div class="field"><div class="pdf-nota" style="margin-bottom:6px"><b>${A.t}:</b> ${A.d}</div><label>${A.escolha||'Folha'}</label>${pdfSeg(Array.from({length:pdfQtd(A)},(_,i)=>[i+1,A.arquivo?A.rotulos[i]:(i+1)+(A.rotulos&&A.rotulos[i]?' · '+A.rotulos[i]:'')]),s.folha,'folha')}</div>`+
+        (A.gab?`<div class="field"><button class="mini-btn-pdf" onclick="pdfBaixarGab()">📄 Baixar o gabarito</button><div class="pdf-nota">Grátis depois que você baixar uma folha desta atividade.</div></div>`:'')+PDF_NOTA},
+    gerar:()=>({folha:'<div class="pdf-pg" id="pdfPg"><span>Carregando a folha…</span></div>',gab:''})};
+  ORDEM.push(k)}
+
+// desenha a página do PDF no papel (pdf.js carregado só quando precisa)
+let pdfLib=null;const pdfDocs={};let pdfVez=0;
+function pdfCarregarLib(){if(pdfLib)return pdfLib;pdfLib=new Promise((ok,erro)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+  s.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';ok(window.pdfjsLib)};s.onerror=erro;document.head.appendChild(s)});return pdfLib}
+async function pdfDesenhar(){const vez=++pdfVez;const f=pdfFolha();if(!document.getElementById('pdfPg'))return;
+  try{const lib=await pdfCarregarLib();const url=PDF_BASE+f.pasta+'/'+f.arq+'.pdf';pdfDocs[url]=pdfDocs[url]||lib.getDocument(url).promise;
+    const doc=await pdfDocs[url];const pg=await doc.getPage(f.pag);if(vez!==pdfVez)return;
+    const v1=pg.getViewport({scale:1});const vp=pg.getViewport({scale:760*Math.min(2,window.devicePixelRatio||1)/v1.width});
+    const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+    const el=document.getElementById('pdfPg');if(vez!==pdfVez||!el)return;el.innerHTML='';el.appendChild(c)}
+  catch(e){const el=document.getElementById('pdfPg');if(el)el.innerHTML='<span>Não consegui mostrar a prévia agora. Você ainda pode baixar a folha.</span>'}}
+// nos botões de PDF: sem quantidade, sem tipo de letra, sem "gerar outra"; o botão de imprimir vira "Baixar"
+const _gerarPdf=gerar;
+gerar=function(){_gerarPdf();const pdf=!!GER[st.g].pdf;document.getElementById('paper').classList.toggle('pdf-paper',pdf);
+  for(const id of ['segQtd','segCaixa'])document.getElementById(id).closest('.field').style.display=pdf?'none':'';
+  document.querySelector('.btn-new').style.display=pdf?'none':'';document.querySelector('.gaba-tag').style.display=pdf?'none':'';
+  document.querySelector('.btn-print').innerHTML=pdf?'⬇ Baixar a folha em PDF<small>usa 1 crédito</small>':'🖨️ Imprimir folha + gabarito<small>usa 1 crédito</small>';
+  if(pdf)pdfDesenhar()};
+const pdfPagos=new Set();const pdfAtivPaga=new Set();
 function pdfLogado(){try{const s=JSON.parse(localStorage.getItem('sb-atkwvwhwbkerezdmipxw-auth-token'));return s&&(s.expires_at||0)>Date.now()/1000&&!!s.access_token&&!(s.user&&s.user.is_anonymous)}catch(e){return false}}
-function pvAbrir(arq,tit){pvAtual=arq;const url=PDF_BASE+arq+'.pdf';if(window.dpTrack)window.dpTrack('ver_previa',{item:'eja-alfab-'+arq.split('/')[1]});
-  document.getElementById('pvTit').textContent=tit;document.getElementById('pvImg').src=PDF_BASE+arq.split('/')[0]+'/mini/'+arq.split('/')[1]+'.jpg';
-  document.getElementById('pvOv').classList.add('show');document.body.style.overflow='hidden'}
-function pvFechar(){document.getElementById('pvOv').classList.remove('show');document.getElementById('pvImg').src='';document.body.style.overflow=''}
-const pdfPagos=new Set();
-function pdfEntregar(arq){const a=document.createElement('a');a.href=PDF_BASE+arq+'.pdf';a.download=arq.split('/')[1]+'.pdf';document.body.appendChild(a);a.click();a.remove()}
-async function pvBaixar(){if(!pvAtual)return;const arq=pvAtual;
-  if(!pdfLogado()){if(typeof window.dpEmailGate!=='function'){window.location.href='/conta.html';return}
-    const t=await window.dpEmailGate();if(!t&&!pdfLogado())return}
-  if(!pdfPagos.has(arq)){if(!(window.dpCobrar&&await window.dpCobrar('eja-pdf-'+arq.split('/')[1])))return;pdfPagos.add(arq)}
-  pdfEntregar(arq)}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('pvOv').classList.contains('show'))pvFechar()});
+function pdfEntregar(pasta,arq){const a=document.createElement('a');a.href=PDF_BASE+pasta+'/'+arq+'.pdf';a.download=arq+'.pdf';document.body.appendChild(a);a.click();a.remove()}
+async function pdfEmail(){if(pdfLogado())return true;if(typeof window.dpEmailGate!=='function'){window.location.href='/conta.html';return false}
+  const t=await window.dpEmailGate();return !!t||pdfLogado()}
+async function pdfBaixar(){const f=pdfFolha();if(!await pdfEmail())return;
+  if(!pdfPagos.has(f.arq)){if(!(window.dpCobrar&&await window.dpCobrar('eja-pdf-'+f.arq)))return;pdfPagos.add(f.arq);pdfAtivPaga.add(f.pasta)}
+  pdfEntregar(f.pasta,f.arq)}
+async function pdfBaixarGab(){const f=pdfFolha();if(!f.gab)return;if(!await pdfEmail())return;
+  if(!pdfAtivPaga.has(f.pasta)&&!pdfPagos.has(f.gab)){if(!(window.dpCobrar&&await window.dpCobrar('eja-pdf-'+f.gab)))return;pdfPagos.add(f.gab)}
+  pdfEntregar(f.pasta,f.gab)}
+const _imprimirPdf=imprimir;
+imprimir=async function(){if(GER[st.g].pdf)return pdfBaixar();return _imprimirPdf()};
+render();
 </script>
 <script src="/js/dp-auth.js"></script>
 </body>
