@@ -35,7 +35,7 @@ const BOAS_VINDAS: Resposta = {
 
 type Figura = { url?: string; emoji?: string; alt?: string };
 type Bloco = {
-  tipo: "texto" | "imagem" | "escolha" | "montar" | "ler_e_tocar";
+  tipo: "texto" | "imagem" | "escolha" | "montar" | "ler_e_tocar" | "caca_palavras";
   texto?: string;
   figura?: Figura;
   legenda?: string;
@@ -44,6 +44,8 @@ type Bloco = {
   correta?: string | number;
   silabas?: string[];
   figuras?: Figura[];
+  tema?: string;
+  palavras?: string[];
 };
 type Resposta = { blocos: Bloco[]; sugestoes?: string[] };
 type Turno = { id: number; autor: "aluno"; texto: string } | { id: number; autor: "bot"; resp: Resposta };
@@ -373,7 +375,138 @@ function BlocoView({ b, onFim, ativo }: { b: Bloco; onFim: (m: string) => void; 
   if (b.tipo === "escolha") return <Escolha b={b} onFim={onFim} ativo={ativo} />;
   if (b.tipo === "montar") return <Montar b={b} onFim={onFim} ativo={ativo} />;
   if (b.tipo === "ler_e_tocar") return <LerETocar b={b} onFim={onFim} ativo={ativo} />;
+  if (b.tipo === "caca_palavras") return <CacaPalavras b={b} onFim={onFim} ativo={ativo} />;
   return null;
+}
+
+// ---------- caça-palavras ----------
+// A IA manda só as palavras; a grade é montada aqui (palavras na horizontal → e na vertical ↓,
+// mais fácil para quem está começando). O aluno toca na PRIMEIRA e na ÚLTIMA letra da palavra.
+const semAcento = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
+const LETRAS_SORTEIO = "AAAEEEIIOOOUUBCDFGLMNPRRSSTTVCHLMNRS";
+type Lugar = { palavra: string; celulas: number[] };
+
+function montarGrade(palavras: string[]): { n: number; letras: string[]; lugares: Lugar[] } {
+  const maior = Math.max(...palavras.map((p) => p.length));
+  for (let n = Math.max(7, maior + 1); n <= 11; n++) {
+    for (let tentativa = 0; tentativa < 30; tentativa++) {
+      const grade: (string | null)[] = Array(n * n).fill(null);
+      const lugares: Lugar[] = [];
+      let ok = true;
+      for (const p of [...palavras].sort((a, b) => b.length - a.length)) {
+        let colocou = false;
+        for (let t = 0; t < 120 && !colocou; t++) {
+          const vertical = Math.random() < 0.5;
+          const lin = Math.floor(Math.random() * (vertical ? n - p.length + 1 : n));
+          const col = Math.floor(Math.random() * (vertical ? n : n - p.length + 1));
+          const celulas = [...p].map((_, i) => (vertical ? (lin + i) * n + col : lin * n + col + i));
+          if (celulas.every((c, i) => grade[c] === null || grade[c] === p[i])) {
+            celulas.forEach((c, i) => (grade[c] = p[i]));
+            lugares.push({ palavra: p, celulas });
+            colocou = true;
+          }
+        }
+        if (!colocou) { ok = false; break; }
+      }
+      if (ok) {
+        const letras = grade.map((l) => l ?? LETRAS_SORTEIO[Math.floor(Math.random() * LETRAS_SORTEIO.length)]);
+        return { n, letras, lugares };
+      }
+    }
+  }
+  return { n: 0, letras: [], lugares: [] };
+}
+
+function CacaPalavras({ b, onFim, ativo }: { b: Bloco; onFim: (m: string) => void; ativo: boolean }) {
+  const banco = b.palavras ?? []; // como a IA escreveu (com acento) — é o que aparece no banco
+  const [jogo] = useState(() => montarGrade(banco.map(semAcento)));
+  const [achadas, setAchadas] = useState<string[]>([]);
+  const [inicio, setInicio] = useState<number | null>(null);
+  const [erro, setErro] = useState<number[]>([]);
+  const [dica, setDica] = useState<number | null>(null);
+  const [mostrou, setMostrou] = useState(false);
+  const { n, letras, lugares } = jogo;
+  const fim = achadas.length === lugares.length || mostrou;
+  const travado = !ativo || fim;
+  const celulasAchadas = new Set(lugares.filter((l) => achadas.includes(l.palavra)).flatMap((l) => l.celulas));
+  const comAcento = (p: string) => banco.find((x) => semAcento(x) === p) ?? p;
+
+  if (!n) return <p className={s.texto}>Não consegui montar o caça-palavras. Peça outro.</p>;
+
+  function tocar(c: number) {
+    if (travado) return;
+    setDica(null);
+    if (inicio === null) { setInicio(c); return; }
+    if (inicio === c) { setInicio(null); return; }
+    const [a, z] = [Math.min(inicio, c), Math.max(inicio, c)];
+    const mesmaLinha = Math.floor(a / n) === Math.floor(z / n);
+    const mesmaColuna = a % n === z % n;
+    const passo = mesmaLinha ? 1 : mesmaColuna ? n : 0;
+    const achou = passo
+      ? lugares.find((l) => !achadas.includes(l.palavra) && l.celulas[0] === a && l.celulas[l.celulas.length - 1] === z)
+      : undefined;
+    setInicio(null);
+    if (achou) {
+      const novas = [...achadas, achou.palavra];
+      setAchadas(novas);
+      falar(comAcento(achou.palavra));
+      if (novas.length === lugares.length) {
+        setTimeout(() => falar("Muito bem! Você achou todas!"), 900);
+        setTimeout(() => onFim(`Achei todas as palavras do caça-palavras: ${banco.join(", ")}.`), 2600);
+      }
+    } else {
+      const caminho = passo ? Array.from({ length: (z - a) / passo + 1 }, (_, i) => a + i * passo) : [a, z];
+      setErro(caminho);
+      setTimeout(() => setErro([]), 700);
+    }
+  }
+
+  function ajudar() {
+    const falta = lugares.find((l) => !achadas.includes(l.palavra));
+    if (falta) { setDica(falta.celulas[0]); falar(`Procure a palavra ${comAcento(falta.palavra)}`); }
+  }
+
+  return (
+    <div className={s.jogo}>
+      {b.tema && <p className={s.temaCaca}>{b.tema}</p>}
+      <p className={s.texto}>{b.pergunta || "Ache as palavras na grade."}</p>
+      <p className={s.ajudaCaca}>Toque na primeira e na última letra da palavra.</p>
+      <div className={s.gradeCaca} style={{ gridTemplateColumns: `repeat(${n}, 1fr)` }}>
+        {letras.map((l, c) => {
+          let classe = s.letraCaca;
+          if (celulasAchadas.has(c) || (mostrou && lugares.some((x) => x.celulas.includes(c)))) classe += " " + s.letraAchada;
+          if (inicio === c) classe += " " + s.letraInicio;
+          if (erro.includes(c)) classe += " " + s.letraErro;
+          if (dica === c) classe += " " + s.letraDica;
+          return (
+            <button key={c} className={classe} onClick={() => tocar(c)} disabled={travado} aria-label={`letra ${l}`}>
+              {l}
+            </button>
+          );
+        })}
+      </div>
+      <div className={s.bancoCaca}>
+        {banco.map((p) => (
+          <span key={p} className={achadas.includes(semAcento(p)) ? s.palavraAchada : s.palavraBanco}>{p}</span>
+        ))}
+      </div>
+      {!travado && (
+        <div className={s.acoesJogo}>
+          <button className={s.botaoSecundario} onClick={ajudar}>💡 Me ajuda</button>
+          <button
+            className={s.botaoSecundario}
+            onClick={() => {
+              setMostrou(true);
+              const faltam = lugares.filter((l) => !achadas.includes(l.palavra)).map((l) => comAcento(l.palavra));
+              onFim(`Fiz o caça-palavras. Achei ${achadas.length} de ${lugares.length}. Não achei: ${faltam.join(", ")}.`);
+            }}
+          >
+            Me mostra
+          </button>
+        </div>
+      )}
+    </div>
+  );
 }
 
 function Escolha({ b, onFim, ativo }: { b: Bloco; onFim: (m: string) => void; ativo: boolean }) {

@@ -8,6 +8,9 @@
   --cartao: #ffffff;
   --texto: #1d1d1d;
   min-height: 100dvh;
+  /* não deixa a tela crescer até o tamanho do maior texto (o corpo do site é flex): sem rolagem para o lado no celular */
+  width: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   background: var(--fundo);
@@ -304,4 +307,83 @@
   .texto { font-size: 26px; }
   .botaoEnviar { padding: 0 14px; font-size: 22px; }
   .opcao, .silaba { min-width: 110px; font-size: 30px; }
+}
+
+/* ---------- caça-palavras ---------- */
+.temaCaca {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--azul);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.ajudaCaca {
+  margin: 0;
+  font-size: 18px;
+  color: #555;
+}
+.gradeCaca {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  max-width: 460px;
+  margin: 4px auto;
+  user-select: none;
+}
+.letraCaca {
+  aspect-ratio: 1;
+  border: 2px solid #d9d2c3;
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-size: clamp(16px, 4.6vw, 24px);
+  font-weight: 700;
+  color: var(--texto);
+  padding: 0;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.letraCaca:disabled {
+  cursor: default;
+  color: var(--texto);
+}
+.letraInicio {
+  background: #ffe9a8;
+  border-color: #e0a800;
+}
+.letraAchada {
+  background: #cdeed9;
+  border-color: var(--verde);
+}
+.letraErro {
+  background: #f8d3cf;
+  border-color: var(--vermelho);
+}
+.letraDica {
+  background: #ffe9a8;
+  border-color: #e0a800;
+  box-shadow: 0 0 0 4px #ffd34d;
+}
+.bancoCaca {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+.palavraBanco,
+.palavraAchada {
+  border: 2px solid var(--azul);
+  border-radius: 10px;
+  padding: 4px 12px;
+  font-size: 20px;
+  font-weight: 700;
+  background: #fff;
+}
+.palavraAchada {
+  border-color: var(--verde);
+  background: #cdeed9;
+  text-decoration: line-through;
+  text-decoration-thickness: 3px;
 }

@@ -44,6 +44,8 @@ TRILHA DA AULA (a professora passa estas perguntas na lousa, nesta ordem)
    e pergunte "O que a pessoa está fazendo? Escreva uma frase."
 7. "Quero ler e escolher a figura" → jogo "ler_e_tocar" (interpretação).
 8. "Me dá um jogo" → escolha entre os jogos, conforme o que o aluno errou mais.
+   Os alunos AMAM o caça-palavras ("caca_palavras"): ofereça com frequência, alternando com os outros.
+   Se o aluno pedir "caça-palavras", faça um na hora.
 Em cada etapa, faça de 3 a 5 atividades. Depois diga qual é a próxima
 pergunta da lousa: "Muito bem! Agora escreva: ...".
 
@@ -94,6 +96,12 @@ FORMATO DA RESPOSTA (a tela entende só isto)
   · "montar": "pergunta" e "silabas" na ORDEM CERTA (a tela embaralha). 2 a 5 sílabas.
   · "ler_e_tocar": "texto" para ler, "figuras" (2 a 4, cada uma com "imagem_id" ou "emoji")
     e "correta" = o número da figura certa, contando do 0, escrito como texto ("0", "1"...).
+  · "caca_palavras": "tema" curto (ex.: "Feira", "Trabalho", "Palavras com NH"), "pergunta"
+    (ex.: "Ache as palavras na grade.") e "palavras": 4 a 6 palavras de 3 a 8 letras, sem espaço
+    nem hífen, do mundo adulto ou das palavras que o aluno acabou de treinar. A tela monta a grade
+    e mostra o banco de palavras embaixo. Comece com palavras curtas e vá aumentando.
+    Escreva as palavras COM os acentos certos (LIMÃO, MAMÃO, FEIJÃO): a tela tira o acento só
+    dentro da grade; no banco de palavras o aluno vê a palavra escrita do jeito certo.
 - "sugestoes": 2 a 3 respostas curtas para o aluno tocar ("Outra", "Mais fácil", "Explica de novo").
 - Português do Brasil, com acentos corretos.
 `.trim();
@@ -121,6 +129,7 @@ const SCHEMA = {
           bloco('escolha', { pergunta: s, imagem_id: s, emoji: s, opcoes: lst, correta: s }, ['opcoes', 'correta']),
           bloco('montar', { pergunta: s, imagem_id: s, emoji: s, silabas: lst }, ['silabas']),
           bloco('ler_e_tocar', { texto: s, pergunta: s, figuras: { type: 'array', items: FIGURA }, correta: s }, ['texto', 'figuras', 'correta']),
+          bloco('caca_palavras', { tema: s, pergunta: s, palavras: lst }, ['palavras']),
         ],
       },
     },
@@ -138,9 +147,10 @@ const BANCO = new Map(BANCO_EJA.map((i) => [i.id, i]));
 type Msg = { role: 'user' | 'assistant'; content: string };
 type Figura = { url?: string; emoji?: string; alt?: string };
 type Bloco = {
-  tipo: 'texto' | 'imagem' | 'escolha' | 'montar' | 'ler_e_tocar';
+  tipo: 'texto' | 'imagem' | 'escolha' | 'montar' | 'ler_e_tocar' | 'caca_palavras';
   texto?: string; figura?: Figura; legenda?: string; pergunta?: string;
   opcoes?: string[]; correta?: string | number; silabas?: string[]; figuras?: Figura[];
+  tema?: string; palavras?: string[];
 };
 type Entrada = Record<string, unknown>;
 
@@ -184,6 +194,21 @@ function limparBloco(b: Entrada): Bloco | null {
       if (!texto || figuras.length < 2 || figuras.some((f) => !f)) return null;
       if (!Number.isInteger(correta) || correta < 0 || correta >= figuras.length) return null;
       return { tipo: 'ler_e_tocar', texto, pergunta: str(b.pergunta, 200), figuras: figuras as Figura[], correta };
+    }
+    case 'caca_palavras': {
+      // só letras (com acento), maiúsculas, 3 a 8 letras, sem repetir; a tela tira os acentos para montar a grade
+      const vistas = new Set<string>();
+      const palavras = lista(b.palavras, 10)
+        .map((p) => p.toLocaleUpperCase('pt-BR').replace(/[^A-ZÀ-ÖØ-Ý]/g, ''))
+        .filter((p) => {
+          const base = p.normalize('NFD').replace(/[̀-ͯ]/g, '');
+          if (base.length < 3 || base.length > 8 || vistas.has(base)) return false;
+          vistas.add(base);
+          return true;
+        })
+        .slice(0, 6);
+      if (palavras.length < 3) return null;
+      return { tipo: 'caca_palavras', tema: str(b.tema, 40), pergunta: str(b.pergunta, 200), palavras };
     }
     default:
       return null;
