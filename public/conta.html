@@ -334,6 +334,22 @@
   }
 
   .btn-logout:hover { color: var(--coral); }
+  .btn-senha { color: rgba(250,247,242,0.6); }
+  .btn-senha:hover { color: var(--cream); }
+  .senha-ov { position: fixed; inset: 0; background: rgba(20,14,10,.55); display: none; align-items: center; justify-content: center; z-index: 2000; padding: 16px; }
+  .senha-ov.show { display: flex; }
+  .senha-box { background: #fff; color: #3D1F0D; border-radius: 18px; padding: 24px; width: min(420px, 100%); font-family: 'Outfit', sans-serif; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+  .senha-box h3 { font-family: 'Playfair Display', serif; font-size: 22px; margin-bottom: 6px; }
+  .senha-box p { font-size: 14px; color: #8A7060; margin-bottom: 14px; line-height: 1.5; }
+  .senha-box label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 4px; }
+  .senha-box input { width: 100%; padding: 11px 12px; border: 1.5px solid rgba(200,116,42,.35); border-radius: 10px; font: inherit; font-size: 15px; }
+  .senha-box .ver { font-size: 13px; margin-top: 8px; display: flex; gap: 6px; align-items: center; color: #6B3A1F; }
+  .senha-msg { font-size: 13px; margin-top: 10px; min-height: 18px; }
+  .senha-msg.erro { color: #B23B2A; } .senha-msg.ok { color: #1E7A45; font-weight: 600; }
+  .senha-acoes { display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px; }
+  .senha-acoes button { border: none; border-radius: 10px; padding: 11px 18px; font: inherit; font-weight: 700; cursor: pointer; }
+  .senha-salvar { background: #C8742A; color: #fff; } .senha-salvar:disabled { opacity: .6; cursor: wait; }
+  .senha-fechar { background: #f3ece4; color: #6B3A1F; }
 
   .sidebar-contact {
     font-size: 11px; color: rgba(250,247,242,0.3);
@@ -1083,6 +1099,7 @@
           <div class="dash-user-email" id="dash-user-email">email@escola.com</div>
         </div>
       </div>
+      <button class="btn-logout btn-senha" onclick="abrirSenha()">🔑 Trocar minha senha</button>
       <button class="btn-logout" onclick="doLogout()">↩ Sair da conta</button>
       <div class="sidebar-contact">✉ <a href="mailto:doceriapedagogica@gmail.com">doceriapedagogica@gmail.com</a></div>
     </div>
@@ -1211,6 +1228,7 @@
           <div class="dash-user-email" id="dash-user-email2">email@escola.com</div>
         </div>
       </div>
+      <button class="btn-logout btn-senha" onclick="abrirSenha()">🔑 Trocar minha senha</button>
       <button class="btn-logout" onclick="doLogout()">↩ Sair da conta</button>
       <div class="sidebar-contact">✉ <a href="mailto:doceriapedagogica@gmail.com">doceriapedagogica@gmail.com</a></div>
     </div>
@@ -1510,6 +1528,7 @@
           <div class="dash-user-email" id="dash-user-email3">email@escola.com</div>
         </div>
       </div>
+      <button class="btn-logout btn-senha" onclick="abrirSenha()">🔑 Trocar minha senha</button>
       <button class="btn-logout" onclick="doLogout()">↩ Sair da conta</button>
       <div class="sidebar-contact">✉ <a href="mailto:doceriapedagogica@gmail.com">doceriapedagogica@gmail.com</a></div>
     </div>
@@ -1537,6 +1556,19 @@
     </div>
   </div>
 </div>
+
+<!-- TROCAR SENHA (para quem entrou pelo link do e-mail poder criar uma senha e depois entrar com e-mail + senha) -->
+<div class="senha-ov" id="senhaOv" onclick="if(event.target===this)fecharSenha()"><div class="senha-box" role="dialog" aria-labelledby="senhaTit">
+  <h3 id="senhaTit">🔑 Trocar minha senha</h3>
+  <p>Crie uma senha nova. Depois, em qualquer computador, é só entrar com o seu e-mail e esta senha.</p>
+  <label for="senhaNova">Senha nova (pelo menos 6 letras ou números)</label>
+  <input type="password" id="senhaNova" autocomplete="new-password">
+  <label for="senhaNova2">Repita a senha nova</label>
+  <input type="password" id="senhaNova2" autocomplete="new-password">
+  <label class="ver"><input type="checkbox" style="width:auto" onchange="document.getElementById('senhaNova').type=document.getElementById('senhaNova2').type=this.checked?'text':'password'"> Mostrar a senha</label>
+  <div class="senha-msg" id="senhaMsg"></div>
+  <div class="senha-acoes"><button class="senha-fechar" onclick="fecharSenha()">Fechar</button><button class="senha-salvar" id="senhaSalvar" onclick="salvarSenha()">Salvar senha</button></div>
+</div></div>
 
 <script>
   // ── SUPABASE ──
@@ -1863,6 +1895,38 @@
       showErr(err, 'Erro de conexão. Verifique sua internet e tente novamente.');
     }
   }
+
+  // ── TROCAR SENHA ──
+  function abrirSenha() {
+    ['senhaNova','senhaNova2'].forEach(id => { const el = document.getElementById(id); el.value = ''; el.type = 'password'; });
+    const m = document.getElementById('senhaMsg'); m.textContent = ''; m.className = 'senha-msg';
+    document.getElementById('senhaOv').classList.add('show');
+    setTimeout(() => document.getElementById('senhaNova').focus(), 50);
+  }
+  function fecharSenha() { document.getElementById('senhaOv').classList.remove('show'); }
+  async function salvarSenha() {
+    const a = document.getElementById('senhaNova').value, b = document.getElementById('senhaNova2').value;
+    const m = document.getElementById('senhaMsg'), bt = document.getElementById('senhaSalvar');
+    const erro = t => { m.textContent = t; m.className = 'senha-msg erro'; };
+    if (a.length < 6) return erro('A senha precisa ter pelo menos 6 letras ou números.');
+    if (a !== b) return erro('As duas senhas não estão iguais. Digite de novo.');
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session || !session.user || session.user.is_anonymous || !session.user.email)
+      return erro('Entre na sua conta com o seu e-mail antes de criar a senha.');
+    bt.disabled = true; bt.textContent = 'Salvando…';
+    const { error } = await sb.auth.updateUser({ password: a });
+    bt.disabled = false; bt.textContent = 'Salvar senha';
+    if (error) {
+      const msg = String(error.message || '');
+      if (/same|different from the old/i.test(msg)) return erro('Essa já é a sua senha atual. Escolha outra.');
+      if (/weak|short|characters/i.test(msg)) return erro('Senha muito fraca. Use pelo menos 6 letras e números.');
+      if (/reauth|recent/i.test(msg)) return erro('Por segurança, entre de novo pelo link do e-mail e troque a senha logo em seguida.');
+      return erro('Não consegui salvar agora. Tente de novo em instantes.');
+    }
+    m.textContent = '✅ Senha trocada! Da próxima vez, entre com o seu e-mail e esta senha.'; m.className = 'senha-msg ok';
+    document.getElementById('senhaNova').value = ''; document.getElementById('senhaNova2').value = '';
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharSenha(); });
 
   async function doLogout() {
     await sb.auth.signOut();
