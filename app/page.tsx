@@ -20,6 +20,7 @@ const CENTRAIS = [
   { i: '🕊️', t: 'Ensino Religioso', c: '#6A4FD8', bg: '#EEE9FF', s: 'Não confessional: respeito, símbolos, espaços sagrados e festas', status: 'pronta', href: '/atividades-ensino-religioso.html' },
   { i: '🧩', t: 'AEE', c: '#6A4FD8', bg: '#EEE9FF', s: 'Rotina visual, prancha de comunicação e cartões, com pictograma ou foto', status: 'pronta', href: '/atividades-aee.html' },
   { i: '🎒', t: 'EJA', c: '#B5462A', bg: '#FBE7DF', s: 'Alfabetização de adultos, leituras por tema e atividades prontas', status: 'pronta', href: '/eja.html' },
+  { i: '🤖', t: 'Ajudante IA da EJA', c: '#2d6e6e', bg: '#E3F1F0', s: 'Chat para o aluno praticar leitura e escrita com a IA, com o código da turma', status: 'pronta', href: '/ajudante-ia.html' },
   { i: '🎮', t: 'Jogos', c: '#7C5CE0', bg: '#EEE9FF', s: 'Quiz, memória, Confeitaria das Frações, Caixa da Feirinha', status: 'pronta', href: '/jogos-area.html' },
 ]
 

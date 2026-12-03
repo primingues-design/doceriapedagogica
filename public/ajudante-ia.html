@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ajudante IA da EJA: chat para o aluno praticar leitura e escrita | Doceria Pedagógica</title>
+<meta name="description" content="Ajudante IA da EJA: um chat seguro para o aluno da Educação de Jovens e Adultos praticar leitura e escrita com a IA, em sala. A professora gera o código da turma e acompanha. Recurso dos planos Pro e Escola.">
+<link rel="canonical" href="https://doceriapedagogica.com/ajudante-ia.html">
+<meta property="og:title" content="Ajudante IA da EJA">
+<meta property="og:description" content="Chat para o aluno da EJA praticar leitura e escrita com a IA, com o código da turma.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://doceriapedagogica.com/ajudante-ia.html">
+<meta property="og:site_name" content="Doceria Pedagógica">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:image" content="https://doceriapedagogica.com/og/doceria.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#3D1F0D;--cream:#FFFAF5;--warm:#FDF6ED;--gold:#C8742A;--brown:#6B3A1F;--muted:#8A7060;--teal:#2d6e6e;--teal-pale:#e8f4f4;--border:rgba(200,116,42,.15)}
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Outfit',sans-serif;background:var(--cream);color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100vh}
+  .topbar{background:var(--warm);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20}
+  .logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:18px;color:var(--ink);text-decoration:none}
+  .logo-mark{width:28px;height:28px;background:var(--gold);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px}
+  .logo span{color:var(--gold)}
+  .top-links{display:flex;align-items:center;gap:14px;font-size:14px}.top-links a{color:var(--brown);text-decoration:none}
+  .top-cta{background:var(--gold);color:#fff !important;padding:8px 16px;border-radius:99px;font-weight:600}
+  .hero{max-width:900px;margin:0 auto;padding:44px 20px 20px;text-align:center}
+  .eyebrow{display:inline-block;background:var(--teal-pale);color:var(--teal);border:1px solid rgba(45,110,110,.2);padding:5px 14px;border-radius:99px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin-bottom:14px}
+  .hero h1{font-size:36px;line-height:1.15;letter-spacing:-.5px;margin-bottom:14px}
+  .hero p{font-size:17px;color:var(--muted);line-height:1.6;max-width:640px;margin:0 auto}
+  .wrap{max-width:900px;margin:0 auto;padding:0 20px}
+  .passos{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:26px 0}
+  @media(max-width:720px){.passos{grid-template-columns:1fr}.hero h1{font-size:29px}}
+  .passo{background:#fff;border:1px solid var(--border);border-radius:16px;padding:18px}
+  .passo b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--teal);color:#fff;margin-bottom:8px}
+  .passo h3{font-size:17px;margin-bottom:4px}.passo p{font-size:14px;color:var(--muted);line-height:1.5}
+  .painel{background:#fff;border:2px solid var(--teal);border-radius:20px;padding:24px;text-align:center;box-shadow:0 8px 0 #cfe6e6;margin-bottom:30px}
+  .painel h2{font-family:'Playfair Display',serif;font-size:24px;margin-bottom:8px}
+  .painel p{color:var(--muted);line-height:1.55}
+  .btn{display:inline-block;background:var(--teal);color:#fff;border:none;border-radius:12px;padding:14px 24px;font:inherit;font-weight:800;font-size:17px;cursor:pointer;text-decoration:none;margin-top:12px}
+  .btn:disabled{opacity:.6;cursor:wait}.btn.sec{background:#fff;color:var(--teal);border:2px solid var(--teal)}
+  .codigo{font-family:'Outfit',monospace;font-size:64px;font-weight:800;letter-spacing:10px;color:var(--teal);margin:6px 0}
+  .lousa{background:#2f4a3a;color:#fff;border-radius:16px;padding:22px 26px;margin:14px 0;text-align:left;font-size:20px;line-height:1.5;border:8px solid #8a5a2b}
+  .lousa .end{font-size:22px;font-weight:800}.lousa .cod{font-size:40px;font-weight:800;letter-spacing:6px}
+  .lousa ol{margin:10px 0 0 26px;text-transform:uppercase;font-size:18px}
+  .ativos{margin-top:14px;font-size:14px;color:var(--muted)}
+  .msg{margin-top:10px;font-weight:700;color:#b23b2a}
+  .box{background:var(--warm);border:1px solid var(--border);border-radius:14px;padding:18px 22px;margin-bottom:22px;line-height:1.6;font-size:15px}
+  .box h3{font-size:17px;margin-bottom:6px}.box ul{margin-left:20px}
+  footer{border-top:1px solid var(--border);padding:24px 20px;text-align:center;font-size:13px;color:var(--muted)}
+  footer a{color:var(--gold);text-decoration:none}
+  @media print{body *{visibility:hidden}#cartaz,#cartaz *{visibility:visible}#cartaz{position:absolute;inset:0;margin:0;font-size:26px}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a class="logo" href="/"><span class="logo-mark">🍰</span>Doceria <span>Pedagógica</span></a>
+  <div class="top-links"><a href="/#centrais">Centrais</a><a class="top-cta" href="/conta.html" id="loginLink">Entrar</a></div>
+</div>
+
+<div class="hero">
+  <div class="eyebrow">🤖 Novo · Educação de Jovens e Adultos</div>
+  <h1>Ajudante IA da EJA</h1>
+  <p>Um chat para o <b>aluno</b> praticar leitura e escrita com a inteligência artificial, em sala: letra grande, voz, jogos de sílabas e correção com carinho, <b>sem nada infantil</b>. A IA também ensina, desde a primeira pergunta, <b>o que é uma IA</b> e que ela pode errar.</p>
+</div>
+
+<div class="wrap">
+  <div class="passos">
+    <div class="passo"><b>1</b><h3>Gere o código da turma</h3><p>Aqui embaixo. Ele vale cerca de 3 horas: o tempo da aula.</p></div>
+    <div class="passo"><b>2</b><h3>Escreva na lousa</h3><p>O endereço <b>doceriapedagogica.com/eja/chat</b>, o código e as perguntas da aula.</p></div>
+    <div class="passo"><b>3</b><h3>Os alunos conversam</h3><p>No computador ou no celular, copiando as perguntas da lousa. A IA corrige uma coisa de cada vez.</p></div>
+  </div>
+
+  <div class="painel" id="painel"><p>Carregando…</p></div>
+
+  <div class="box">
+    <h3>📝 Perguntas para a lousa (a trilha da aula)</h3>
+    <ol style="margin-left:22px">
+      <li>O QUE É UMA IA?</li><li>QUERO ESCREVER NOMES DE FRUTAS</li><li>ME AJUDA COM NH LH CH</li><li>QUERO TREINAR R E RR</li>
+      <li>QUERO MONTAR PALAVRAS</li><li>QUERO ESCREVER UMA FRASE</li><li>QUERO LER E ESCOLHER A FIGURA</li><li>ME DÁ UM JOGO</li>
+    </ol>
+    <p style="margin-top:8px;color:var(--muted)">A IA segue essa ordem e, no fim de cada etapa, diz qual é a próxima pergunta. Se o aluno contar uma dificuldade dele (“não sei escrever meu bairro”), ela aproveita e ensina isso.</p>
+  </div>
+
+  <div class="box">
+    <h3>🔒 Cuidados</h3>
+    <ul>
+      <li>O aluno <b>não precisa de cadastro</b>: entra só com o código da turma.</li>
+      <li>A conversa <b>não fica guardada</b> na Doceria. A tela avisa para não escrever CPF, endereço, telefone ou senha.</li>
+      <li>A IA pode errar. Ela mesma diz isso ao aluno: <b>a professora é quem sabe mais</b>.</li>
+      <li>Cada código tem um limite de mensagens, para o uso ficar dentro do esperado para uma aula.</li>
+    </ul>
+  </div>
+</div>
+
+<footer>Doceria Pedagógica · <a href="/">doceriapedagogica.com</a></footer>
+
+<script>
+const SUPA_KEY='sb-atkwvwhwbkerezdmipxw-auth-token';
+const PERGUNTAS=['O que é uma IA?','Quero escrever nomes de frutas','Me ajuda com NH LH CH','Quero treinar R e RR','Quero montar palavras','Quero escrever uma frase','Quero ler e escolher a figura','Me dá um jogo'];
+function sessao(){try{const s=JSON.parse(localStorage.getItem(SUPA_KEY));return s&&(s.expires_at||0)>Date.now()/1000&&s.access_token&&!(s.user&&s.user.is_anonymous)?s:null}catch(e){return null}}
+const hora=iso=>new Date(iso).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const P=document.getElementById('painel');
+function cartaz(c){return `<div class="lousa" id="cartaz"><div>Entre em: <span class="end">doceriapedagogica.com/eja/chat</span></div><div>Código: <span class="cod">${esc(c.codigo)}</span></div><ol>${PERGUNTAS.map(p=>`<li>${esc(p)}</li>`).join('')}</ol></div>`}
+function mostrar(c,ativos){
+  P.innerHTML=`<h2>Código da turma</h2><div class="codigo">${esc(c.codigo)}</div><p>Vale até <b>${hora(c.expira_em)}</b> (cerca de ${c.horas||3} horas).</p>${cartaz(c)}
+   <button class="btn sec" onclick="window.print()">🖨️ Imprimir para a lousa</button> <a class="btn sec" href="/eja/chat" target="_blank" rel="noopener">👀 Testar como aluno</a> <button class="btn" onclick="gerar()">＋ Gerar outro código</button>
+   ${ativos&&ativos.length>1?`<div class="ativos">Códigos ainda valendo: ${ativos.map(a=>`<b>${esc(a.codigo)}</b> até ${hora(a.expira_em)} (${a.mensagens} mensagens)`).join(' · ')}</div>`:''}`}
+async function api(metodo){const s=sessao();const r=await fetch('/api/eja-chat/codigo',{method:metodo,headers:{Authorization:'Bearer '+s.access_token}});return{r,j:await r.json().catch(()=>({}))}}
+async function gerar(){const b=P.querySelector('.btn:not(.sec)');if(b){b.disabled=true;b.textContent='Gerando…'}
+  try{const{r,j}=await api('POST');if(!r.ok){P.insertAdjacentHTML('beforeend',`<p class="msg">${esc(j.erro||'Não consegui gerar agora.')}</p>`);if(b){b.disabled=false;b.textContent='Gerar código da turma'}return}
+    const lista=(await api('GET')).j.codigos||[];mostrar(j,lista)}catch(e){P.insertAdjacentHTML('beforeend','<p class="msg">Sem conexão. Tente de novo.</p>')}}
+async function iniciar(){
+  const s=sessao();
+  if(!s){P.innerHTML=`<h2>Entre na sua conta</h2><p>O Ajudante IA é um recurso dos planos <b>Pro</b> e <b>Escola</b>. Entre para gerar o código da sua turma.</p><a class="btn" href="/conta.html?volta=ajudante-ia.html">Entrar</a>`;return}
+  document.getElementById('loginLink').textContent='Minha conta';
+  try{const{r,j}=await api('GET');
+    if(!r.ok||!j.pode){P.innerHTML=`<h2>Recurso dos planos Pro e Escola</h2><p>Com o plano pago, você gera o código da turma sempre que for usar o chat em sala.</p><a class="btn" href="/pricing">Ver os planos</a>`;return}
+    if(j.codigos&&j.codigos.length){mostrar({...j.codigos[0],horas:j.horas},j.codigos);return}
+    P.innerHTML=`<h2>Pronta para a aula?</h2><p>Gere o código quando for começar: ele vale cerca de ${j.horas||3} horas.</p><button class="btn" onclick="gerar()">Gerar código da turma</button>`}
+  catch(e){P.innerHTML='<p class="msg">Não consegui carregar agora. Recarregue a página.</p>'}}
+iniciar();
+</script>
+<script src="/js/dp-auth.js"></script>
+</body>
+</html>
