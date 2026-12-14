@@ -201,15 +201,15 @@ export default function Home() {
           </div>
 
           {/* 🔁 SLOT SAZONAL: troque tema/links/cor a cada temporada */}
-          <a href="/consciencia-negra.html" className="card-central block mb-3 rounded-3xl overflow-hidden shadow-xl bg-gradient-to-r from-[#8E3219] via-[#B5462A] to-[#E07A45] text-white">
+          <a href="/central-de-ferias.html" className="card-central block mb-3 rounded-3xl overflow-hidden shadow-xl bg-gradient-to-r from-[#1F8A8A] via-[#2A9BC9] to-[#F0643C] text-white">
             <div className="p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center gap-5">
-              <div className="text-5xl">✊🏿</div>
+              <div className="text-5xl">🏖️</div>
               <div className="flex-1">
-                <div className="text-xs font-extrabold uppercase tracking-widest text-[#FBE6BF]">Especial do mês · 20 de novembro</div>
-                <div className="baloo text-3xl font-extrabold leading-tight">Consciência Negra</div>
-                <div className="font-semibold opacity-90">Texto de apoio, 9 atividades, mapa do IBGE por estado e avaliação de A a D.</div>
+                <div className="text-xs font-extrabold uppercase tracking-widest text-[#FFF1C2]">Especial de férias · para as famílias</div>
+                <div className="baloo text-3xl font-extrabold leading-tight">Central de Férias</div>
+                <div className="font-semibold opacity-90">Desenhos para colorir e pintar na tela, labirintos e desafios, projetos maker e brincadeiras em família.</div>
               </div>
-              <span className="bg-white text-[#B5462A] font-extrabold px-5 py-3 rounded-full whitespace-nowrap">Ver atividades →</span>
+              <span className="bg-white text-[#1F8A8A] font-extrabold px-5 py-3 rounded-full whitespace-nowrap">Estou com tédio! →</span>
             </div>
           </a>
 
@@ -366,6 +366,7 @@ export default function Home() {
             <a href="/alfabetizacao-eja.html" className="hover:text-[#C8742A]">Alfabetização EJA</a>
             <a href="/jogos-area.html" className="hover:text-[#C8742A]">Jogos</a>
             <a href="/consciencia-negra.html" className="hover:text-[#C8742A]">Consciência Negra</a>
+            <a href="/central-de-ferias.html" className="hover:text-[#C8742A]">Central de Férias</a>
             <Link href="/pricing" className="hover:text-[#C8742A]">Preços</Link>
             <Link href="/conta.html" className="text-[#C8742A] font-extrabold hover:underline whitespace-nowrap">Entrar →</Link>
           </div>
