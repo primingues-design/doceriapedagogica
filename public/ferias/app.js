@@ -33,12 +33,12 @@
   const AMB = [
     { k: 'artes', n: 'Mundo das Artes', d: 'Desenhos para colorir, imprimir ou pintar na tela.', ok: true, cor: '#F0643C' },
     { k: 'raciocinio', n: 'Desafios de Raciocínio', d: 'Labirintos, sudokus, códigos e enigmas.', ok: true, cor: '#3E7BFA' },
-    { k: 'historia', n: 'Você na História', d: 'A criança cria, ilustra e vira autora do próprio livro.', ok: false, cor: '#8E5CD9' },
+    { k: 'historia', n: 'Você na História', d: 'A criança cria, ilustra e vira autora do próprio livro.', ok: true, cor: '#8E5CD9' },
     { k: 'maker', n: 'Espaço Maker', d: 'Construir, testar e inventar com sucata.', ok: true, cor: '#C8742A' },
-    { k: 'movimento', n: 'Aventuras em Movimento', d: 'Jogos para mexer o corpo na frente da tela.', ok: false, cor: '#1F9E8A' },
+    { k: 'movimento', n: 'Aventuras em Movimento', d: 'Jogos para mexer o corpo na frente da tela.', ok: true, cor: '#1F9E8A' },
     { k: 'albuns', n: 'Miniálbuns e Figurinhas', d: 'Álbuns em sanfona para imprimir, recortar e colar.', ok: false, cor: '#E0457B' },
-    { k: 'detetives', n: 'Detetives em Ação', d: 'Caça ao tesouro, pistas e mistérios em família.', ok: false, cor: '#4B5563' },
-    { k: 'diario', n: 'Meu Diário de Férias', d: 'Um diário para escrever, desenhar e guardar memórias.', ok: false, cor: '#D9A400' },
+    { k: 'detetives', n: 'Detetives em Ação', d: 'Caça ao tesouro, pistas e mistérios em família.', ok: true, cor: '#4B5563' },
+    { k: 'diario', n: 'Meu Diário de Férias', d: 'Um diário para escrever, desenhar e guardar memórias.', ok: true, cor: '#D9A400' },
     { k: 'brincadeiras', n: 'Brincadeiras em Família', d: 'Clássicas e novas, com regras e variações.', ok: true, cor: '#2FA36B' },
   ];
   const ART = { // ilustrações dos cartões (SVG próprio, cada ambiente com sua cena)
@@ -53,11 +53,11 @@
     brincadeiras: `<svg viewBox="0 0 200 120"><path d="M132 14l26 30-26 30-26-30z" fill="#F0643C" stroke="#4a1a10" stroke-width="3"/><path d="M132 14v60M106 44h52" stroke="#4a1a10" stroke-width="2"/><path d="M132 74c-6 14 6 20-2 34" fill="none" stroke="#4a1a10" stroke-width="2" stroke-dasharray="3 4"/><circle cx="60" cy="80" r="26" fill="#fff" stroke="#1d3a2a" stroke-width="3"/><path d="M34 80h52M60 54c-12 14-12 38 0 52M60 54c12 14 12 38 0 52" fill="none" stroke="#2FA36B" stroke-width="4"/></svg>`,
   };
   const EM_BREVE = {
-    historia: 'A criança monta um avatar, escolhe a aventura e responde perguntas que constroem a história com ela. No final vira um livro ilustrado para imprimir (colorido, para colorir ou para ela mesma desenhar).',
-    movimento: 'Um jogo de corrida com obstáculos para pular, agachar e desviar, primeiro sem câmera; depois, com reconhecimento de movimentos feito só no aparelho, sem gravar imagens.',
     albuns: 'Miniálbuns em sanfona com figurinhas para imprimir, recortar e colar, em vários temas.',
+    /* historia: 'A criança monta um avatar, escolhe a aventura e responde perguntas que constroem a história com ela. No final vira um livro ilustrado para imprimir (colorido, para colorir ou para ela mesma desenhar).',
+    movimento: 'Um jogo de corrida com obstáculos para pular, agachar e desviar, primeiro sem câmera; depois, com reconhecimento de movimentos feito só no aparelho, sem gravar imagens.',
     detetives: 'Caça ao tesouro personalizada com cartões de pistas, guia para o adulto e certificado de detetive.',
-    diario: 'Páginas de diário com datas, espaço para desenhar, emoções do dia e um livro das férias no final.',
+    diario: 'Páginas de diário com datas, espaço para desenhar, emoções do dia e um livro das férias no final.', */
   };
 
   /* ───────── utilidades ───────── */
@@ -68,12 +68,12 @@
   const gravar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
   const reduzMov = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const TODAS = () => [...F.brincadeiras.map(x => Object.assign({ amb: 'brinc' }, x)), ...F.maker.map(x => Object.assign({ amb: 'maker' }, x)), ...F.desafios, ...F.desenhos];
+  const TODAS = () => [...F.brincadeiras.map(x => Object.assign({ amb: 'brinc' }, x)), ...F.maker.map(x => Object.assign({ amb: 'maker' }, x)), ...F.desafios, ...F.desenhos, ...(F.extras || [])];
   let LISTA = TODAS(); const POR_ID = {}; LISTA.forEach(a => POR_ID[a.id] = a);
-  const ROTA = { brinc: 'brincadeiras', maker: 'maker', racioc: 'raciocinio', artes: 'artes' };
-  const NOME_AMB = { brinc: 'Brincadeira', maker: 'Maker', racioc: 'Raciocínio', artes: 'Para colorir' };
-  const COR_AMB = { brinc: '#2FA36B', maker: '#C8742A', racioc: '#3E7BFA', artes: '#F0643C' };
-  const link = a => `#/${ROTA[a.amb]}/${a.id}`;
+  const ROTA = { brinc: 'brincadeiras', maker: 'maker', racioc: 'raciocinio', artes: 'artes', detet: 'detetives', mov: 'movimento', diario: 'diario', hist: 'historia' };
+  const NOME_AMB = { brinc: 'Brincadeira', maker: 'Maker', racioc: 'Raciocínio', artes: 'Para colorir', detet: 'Detetives', mov: 'Movimento', diario: 'Diário', hist: 'Você na História' };
+  const COR_AMB = { brinc: '#2FA36B', maker: '#C8742A', racioc: '#3E7BFA', artes: '#F0643C', detet: '#4B5563', mov: '#1F9E8A', diario: '#B98C00', hist: '#8E5CD9' };
+  const link = a => a.href || `#/${ROTA[a.amb]}/${a.id}`;
   const tempoTxt = m => m >= 90 ? 'mais de 1 h' : m >= 60 ? '1 hora' : m + ' min';
   const IDADE_TXT = { '3-5': '3 a 5', '6-7': '6 e 7', '8-9': '8 e 9', '10-12': '10 a 12', fam: 'família' };
   const idadeTxt = a => { const n = a.filter(x => x !== 'fam'); if (!n.length) return 'Família'; const ini = n[0].split('-')[0], fim = n[n.length - 1].split('-').pop(); return `${ini} a ${fim} anos`; };
@@ -96,7 +96,7 @@
   function cartao(a) {
     const im = imgDe(a);
     return `<a class="ac" href="${link(a)}" style="--c:${COR_AMB[a.amb]}">
-      <div class="ac-img ${a.amb === 'artes' ? 'col' : ''}">${im ? `<img src="${im}" alt="" loading="lazy">` : a.amb === 'racioc' ? `<div class="ac-ico">${icoDesafio(a.gen)}</div>` : `<div class="ac-ico">${icoBrinc(a)}</div>`}</div>
+      <div class="ac-img ${a.amb === 'artes' ? 'col' : ''}">${im ? `<img src="${im}" alt="" loading="lazy">` : a.ico ? `<div class="ac-ico">${F.ic(a.ico, 'ac-om')}</div>` : a.amb === 'racioc' ? `<div class="ac-ico">${icoDesafio(a.gen)}</div>` : `<div class="ac-ico">${icoBrinc(a)}</div>`}</div>
       <div class="ac-tx"><span class="ac-tag">${NOME_AMB[a.amb]}</span><b>${esc(a.t)}</b><span class="ac-meta">${idadeTxt(a.idade)} · ${tempoTxt(a.tempo)}</span></div></a>`;
   }
   const ICO_D = { labirinto: '1F9ED', sudoku: '1F522', sequencias: '1F53A', intruso: '1F50D', codigo: '1F510', coordenadas: '1F3A8', simetria: '1FA9E', deducao: '1F381', ordenar: '1F4CF', caminho: '1F463', sombras: '1F311' };
@@ -162,7 +162,7 @@
       <div class="amb">${['artes','raciocinio','maker','brincadeiras','historia','movimento','albuns','detetives','diario'].map(k => AMB.find(a => a.k === k)).map((a, i) => `<a class="amb-c amb-${a.k}${a.ok ? '' : ' breve'}" href="#/${a.k}" style="--c:${a.cor}"><div class="amb-art">${ART[a.k]}</div><div class="amb-tx"><b>${a.n}</b><span>${a.d}</span>${a.ok ? '' : '<em class="selo">Em breve</em>'}</div></a>`).join('')}</div></section>
     <section class="wrap" id="buscaSec"><h2 class="h2">Encontre uma atividade</h2>${blocoBusca()}</section>
     <section class="wrap resp"><div class="resp-in"><h2>Para mães, pais e responsáveis</h2>
-      <ul><li><b>Sem cadastro da criança.</b> Não pedimos nome, foto nem dados dela.</li><li><b>Favoritos e desenhos ficam só neste aparelho.</b> Não vão para a internet; dá para apagar quando quiser em <a href="#/criacoes">Minhas criações</a>.</li><li><b>Sem anúncios, sem chat, sem perfis públicos.</b></li><li><b>Atividades com cuidado:</b> materiais simples, avisos de quando precisa de um adulto junto e nada de produtos perigosos.</li></ul></div></section>`;
+      <ul><li><b>Sem cadastro da criança.</b> Não pedimos foto nem dados dela. O nome é opcional e só aparece no papel impresso.</li><li><b>Favoritos, desenhos, diário e histórias ficam só neste aparelho.</b> Não vão para a internet; dá para apagar quando quiser em <a href="#/criacoes">Minhas criações</a>.</li><li><b>Sem anúncios, sem chat, sem perfis públicos.</b></li><li><b>Atividades com cuidado:</b> materiais simples, avisos de quando precisa de um adulto junto e nada de produtos perigosos.</li></ul></div></section>`;
     $('#btTedio').onclick = abrirTedio; montarBusca();
   }
 
@@ -172,7 +172,7 @@
       <p class="busca-n" id="buscaN"></p><div class="grade" id="res"></div><div class="mais-w"><button class="bt" id="mais" hidden>Mostrar mais</button></div></div>`;
   }
   // mostra os ambientes intercalados (uma brincadeira, um desafio, um maker, um desenho…) em vez de blocos
-  const mistura = arr => { const g = {}; arr.forEach(a => (g[a.amb] = g[a.amb] || []).push(a)); const ks = ['brinc', 'racioc', 'maker', 'artes'].filter(k => g[k]); const out = []; for (let i = 0; out.length < arr.length; i++) ks.forEach(k => { if (g[k][i]) out.push(g[k][i]); }); return out; };
+  const mistura = arr => { const g = {}; arr.forEach(a => (g[a.amb] = g[a.amb] || []).push(a)); const ks = ['brinc', 'racioc', 'detet', 'maker', 'mov', 'hist', 'artes', 'diario'].filter(k => g[k]); const out = []; for (let i = 0; out.length < arr.length; i++) ks.forEach(k => { if (g[k][i]) out.push(g[k][i]); }); return out; };
   function montarBusca() {
     let lim = 12;
     const desenha = () => { const r = mistura(LISTA.filter(a => passa(a, filtro))); const n = ['idade', 'tempo', 'part', 'mat', 'tipo'].reduce((s, k) => s + filtro[k].length, 0);
@@ -321,7 +321,7 @@
     app().innerHTML = `<div class="wrap pag"><a class="voltar" href="#/">← Central de Férias</a><h1 class="h1">Minhas criações</h1>${c.length ? `<div class="grade grade-col">${c.map(x => `<div class="col-c cri"><img src="${x.img}" alt="${esc(x.t)}"><span><b>${esc(x.t)}</b><i>${new Date(x.em).toLocaleDateString('pt-BR')}</i></span><div class="cri-bts"><a class="bt" download="${esc(x.t)}.jpg" href="${x.img}">Baixar</a><button class="bt" data-apaga="${x.id}">Apagar</button></div></div>`).join('')}</div>` : '<p class="vazio">Os desenhos pintados na tela aparecem aqui depois de tocar em "Salvar meu desenho".</p>'}
       <div class="resp-in priv"><h2>Privacidade</h2><p>Tudo aqui fica só neste aparelho. Nada é enviado para a Doceria.</p><button class="bt" id="apagaTudo">Apagar todos os dados da Central de Férias neste aparelho</button></div></div>`;
     $$('[data-apaga]').forEach(b => b.onclick = () => F.confirmar('Apagar este desenho?', 'Apagar', () => { gravar(CRI, ler(CRI, []).filter(x => String(x.id) !== b.dataset.apaga)); telaCriacoes(); }));
-    $('#apagaTudo').onclick = () => F.confirmar('Apagar favoritos, desenhos salvos, livrinho e histórico deste aparelho?', 'Apagar tudo', () => { [FAV, ULT, CRI, REC, LIV].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} }); aviso('Tudo apagado.'); telaCriacoes(); }); }
+    $('#apagaTudo').onclick = () => F.confirmar('Apagar favoritos, desenhos salvos, diário, histórias, livrinho e histórico deste aparelho?', 'Apagar tudo', () => { try { Object.keys(localStorage).filter(k => k.startsWith('dp_ferias_')).forEach(k => localStorage.removeItem(k)); } catch (e) {} aviso('Tudo apagado.'); telaCriacoes(); }); }
 
   /* ───────── ESTOU COM TÉDIO! ───────── */
   const tedioR = { idade: '', tempo: '', comp: '', corpo: '', imp: '' };
@@ -359,9 +359,9 @@
     rec.unshift(a.id); gravar(REC, rec.slice(0, 15));
     $('#tdPerg').hidden = true; const res = $('#tdRes'); res.hidden = false;
     const mostra = () => {
-      const im = imgDe(a); const passos = a.amb === 'brinc' ? a.regras.slice(0, 3) : a.amb === 'maker' ? a.passos.slice(0, 3) : a.amb === 'racioc' ? [a.r, 'Toque em "Começar!" para jogar na tela ou imprimir a folha.'] : ['Escolha suas cores preferidas.', 'Imprima ou pinte direto na tela.'];
+      const im = imgDe(a); const passos = a.comeco ? a.comeco : a.amb === 'brinc' ? a.regras.slice(0, 3) : a.amb === 'maker' ? a.passos.slice(0, 3) : a.amb === 'racioc' ? [a.r, 'Toque em "Começar!" para jogar na tela ou imprimir a folha.'] : ['Escolha suas cores preferidas.', 'Imprima ou pinte direto na tela.'];
       const mats = a.materiais ? a.materiais.slice(0, 4) : a.amb === 'racioc' ? ['Tela ou folha impressa', 'Lápis'] : ['Lápis de cor, giz de cera ou canetinha'];
-      res.innerHTML = `<div class="td-card${reduzMov() ? '' : ' entra'}" style="--c:${COR_AMB[a.amb]}"><div class="td-img${a.amb === 'artes' ? ' col' : ''}">${im ? `<img src="${im}" alt="">` : `<div class="ac-ico">${a.amb === 'racioc' ? icoDesafio(a.gen) : icoBrinc(a)}</div>`}</div>
+      res.innerHTML = `<div class="td-card${reduzMov() ? '' : ' entra'}" style="--c:${COR_AMB[a.amb]}"><div class="td-img${a.amb === 'artes' ? ' col' : ''}">${im ? `<img src="${im}" alt="">` : `<div class="ac-ico">${a.ico ? F.ic(a.ico, 'ac-om') : a.amb === 'racioc' ? icoDesafio(a.gen) : icoBrinc(a)}</div>`}</div>
         <div class="td-tx">${relax ? '<p class="peq">Não achei nada com todas as respostas, então sorteei algo parecido:</p>' : ''}<span class="ac-tag">${NOME_AMB[a.amb]}</span><h2>${esc(a.t)}</h2><p>${esc(a.r)}</p>
         <div class="meta"><span><i>Tempo</i>${tempoTxt(a.tempo)}</span><span><i>Idade</i>${idadeTxt(a.idade)}</span></div>
         <b class="td-sub">Você vai precisar de</b><ul>${mats.map(x => `<li>${esc(x)}</li>`).join('')}</ul><b class="td-sub">Como começa</b><ol>${passos.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div></div>
@@ -380,6 +380,7 @@
     if (app()._tecla) { document.removeEventListener('keydown', app()._tecla); app()._tecla = null; }
     const [, sec, id] = (location.hash || '#/').split('/');
     $('#modal').hidden = true;
+    if (F.telas && F.telas[sec]) { F.telas[sec](id); window.scrollTo(0, 0); document.title = AMB.find(a => a.k === sec).n + ' · Central de Férias | Doceria Pedagógica'; return; }
     const T = { '': telaInicio, busca: telaBusca, artes: () => id ? telaDesenho(id) : telaArtes(), raciocinio: () => id ? telaDesafio(id) : telaRaciocinio(), maker: () => id ? telaProjeto(id) : telaMaker(), brincadeiras: () => id ? telaBrincadeira(id) : telaBrincadeiras(), favoritos: telaFavoritos, criacoes: telaCriacoes };
     if (EM_BREVE[sec]) telaBreve(sec); else (T[sec || ''] || telaInicio)();
     if (!id || !sec) window.scrollTo(0, 0); else window.scrollTo(0, 0);
@@ -395,5 +396,6 @@
     <g transform="translate(238 210)"><path d="M0 50L40 0l40 50z" fill="#fff" stroke="#22304a" stroke-width="3"/><path d="M40 0v50" stroke="#22304a" stroke-width="3"/><path d="M-14 52h108l-14 22H0z" fill="#C8742A" stroke="#22304a" stroke-width="3"/></g>
     <g transform="translate(330 228)"><rect x="0" y="0" width="54" height="40" rx="6" fill="#2FA36B" stroke="#1d3a2a" stroke-width="3"/><path d="M8 10h38M8 20h26" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g></svg>`;
 
+  F.ui = { app, $, $$, esc, ler, gravar, aviso, topoSecao, imprimir, botaoFav, marcaUlt, reduzMov, idadeTxt, tempoTxt, cartao, ART };
   rota();
 })();
