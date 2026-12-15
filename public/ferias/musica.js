@@ -110,6 +110,7 @@
     'jump-new': { n: 'Jump', ico: '🦘', arq: 'jump-new.mp3', bpm: 126, t0: .458, loopFim: 129.982, dur: 136.08 },
     'fase-do-bem': { n: 'Fase do Bem', ico: '🌈', arq: 'fase-do-bem.mp3', bpm: 160, t0: .086, loopFim: 126.086, dur: 129.93 },
     'baleia': { n: 'Baleia', ico: '🐳', arq: 'baleia.mp3', bpm: 160, t0: .134, loopFim: 36.134, dur: 41.44 },
+    'play-all-day': { n: 'Play All Day', ico: '🚂', arq: 'play-all-day.mp3', bpm: 134, t0: .206, loopFim: 136.325, dur: 139.48, exclusiva: true },
     'jump': { n: 'Jump (curtinha)', ico: '⭐', arq: 'jump.mp3', bpm: 128, t0: .476, loopFim: 45.476, dur: 48.73, soCores: true },
   };
   const BASE = '/assets/ferias/musica/';
@@ -211,7 +212,7 @@
   F.musica = { ESTILOS, MUSICAS, duracao, preparar, tocarAcelerando, velocidade, velocidadeAtual: () => elem ? elem.playbackRate : 1, carregar, tocar, parar, pausar, abaixa, volume, vitoria, relogio, proxBatida,
     tocando: () => ligado, atual: () => atualId, grade: () => grade, ehArquivo: id => !!MUSICAS[id], pausada: () => pausada,
     // botões de escolha: primeiro as músicas da Doceria, depois as do site
-    chips: (sel, attr, calmos, semCores) => `<span class="mus-gr">Músicas da Doceria</span>` + Object.entries(MUSICAS).filter(([, e]) => !(semCores && e.soCores)).map(([k, e]) => chip(sel, attr, k, e)).join('')
+    chips: (sel, attr, calmos, semCores) => `<span class="mus-gr">Músicas da Doceria</span>` + Object.entries(MUSICAS).filter(([, e]) => !e.exclusiva && !(semCores && e.soCores)).map(([k, e]) => chip(sel, attr, k, e)).join('')
       + `<span class="mus-gr">Músicas do site</span>` + Object.entries(ESTILOS).filter(([, e]) => calmos || !e.calmo).map(([k, e]) => chip(sel, attr, k, e)).join('')
       + `<button class="chip${sel === 'sem' ? ' on' : ''}" ${attr}="sem">🔇 Sem música</button>` };
 })();
