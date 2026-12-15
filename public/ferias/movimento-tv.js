@@ -14,7 +14,7 @@
     'tv-obstaculos': { oculto: true, t: 'Pista de obstáculos', ico: '1F3C3', r: 'Os obstáculos vêm chegando: pule as barreiras, abaixe embaixo das pontes e mude de lado para fugir dos blocos.', motor: 'obst', tipos: ['pula', 'abaixa', 'desvia'] },
     'tv-trem': { t: 'Corrida de obstáculos', ico: '1F682', r: 'A pista neon vem a toda velocidade: pule os cavaletes, abaixe nos arcos, fuja do trem e pegue as moedas!', motor: 'corrida', mus: 'play-all-day', simples: true },
     'tv-cores': { oculto: true, t: 'Pise na cor', ico: '1F308', r: 'Três cores aparecem. Quando ouvir o nome de uma, corra para o lado dela!', motor: 'zonas', tema: 'cores' },
-    'tv-lava': { t: 'O chão é lava', ico: '1F30B', r: 'O chão virou lava! Pule para a pedra que brilha antes que o tempo acabe.', motor: 'zonas', tema: 'lava' },
+    'tv-lava': { t: 'O chão é lava', ico: '1F30B', r: 'O chão virou lava! Pule para a pedra segura, que brilha em azul, no ritmo da música. E a lava vai esquentando…', motor: 'pulacor', tema: 'lava', mus: 'floor-is-lava', simples: true },
     'tv-pulacor': { t: 'Pula nas cores', ico: '1F3B5', r: 'Uma cor acende no ritmo da música: pule em cima dela! A música vai acelerando… até onde você aguenta?', motor: 'pulacor', mus: 'jump', simples: true },
     'tv-estatua': { t: 'Dança e estátua', ico: '1F57A', r: 'Dance enquanto a música toca. Quando ela parar: ESTÁTUA!', motor: 'estatua' },
   };
@@ -63,11 +63,12 @@
   // tela enxuta: só onde aparece, nível e Jogar (a música já vem com o jogo)
   const TXS = {
     pulacor: { vezes: 2, vistas: [['tv', 'Na TV', 'As cores aparecem grandes na tela, na frente da criança.'], ['chao', 'No chão, com projetor', '4 círculos de luz no chão, para pular em cima de verdade.']], niv: ['Pulos mais espaçados', 'O ritmo aperta', 'Pula-pula sem parar!'], voz: '🗣️ Voz falando as cores:', cam: 'Com câmera, as cores ficam em fila (esquerda, meio e direita).', semcam: 'Sem câmera, o jogo mostra e fala a cor.', hero: () => heroPC(), mini: v => miniPC(v) },
+    lava: { vezes: 1, vistas: [['tv', 'Na TV', 'As pedras aparecem sobre a lava, na frente da criança.'], ['chao', 'No chão, com projetor', '4 pedras no meio da lava, para pular em cima de verdade.']], niv: ['Pulos mais espaçados', 'A lava aperta', 'Pula-pula sem parar!'], voz: '🗣️ Voz chamando as pedras:', cam: 'Com câmera, as pedras ficam em fila (esquerda, meio e direita).', semcam: 'Sem câmera, a pedra segura brilha em azul e a voz avisa.', hero: () => heroLava(), mini: v => miniLava(v) },
     corrida: { vezes: 1, vistas: [['tv', 'Na TV', 'A pista vem na direção da criança, como num videogame.'], ['chao', 'No chão, com projetor', 'A pista aparece no chão e os obstáculos chegam até os pés.']], niv: ['Obstáculos mais espaçados', 'Um atrás do outro', 'Sem tempo para respirar!'], voz: '🗣️ Voz avisando (pula, abaixa, muda de lado):', cam: 'Com câmera, o jogo confere se a criança pulou, abaixou e mudou de lado.', semcam: 'Sem câmera, o bonequinho da tela mostra o que fazer e a voz avisa.', hero: () => heroCR(), mini: v => miniCR(v) },
   };
   const NIV3 = [['facil', 'Fácil'], ['medio', 'Médio'], ['rapido', 'Difícil']];
   function telaSimples(id) {
-    const u = U(), esc = u.esc, J = JOGOS[id], X = TXS[J.motor]; cfg._jogo = id; cfg.musica = J.mus;
+    const u = U(), esc = u.esc, J = JOGOS[id], X = TXS[J.tema || J.motor]; cfg._jogo = id; cfg.musica = J.mus;
     if (!['facil', 'medio', 'rapido'].includes(cfg.nivel)) cfg.nivel = 'medio';
     const bt = (k, v, html, cls) => `<button class="${cls}${String(cfg[k]) === String(v) ? ' on' : ''}" data-tk="${k}" data-tv="${v}">${html}</button>`;
     u.app().innerHTML = `${u.topoSecao('movimento')}<div class="wrap pag"><div class="dz pc-cfg">
@@ -197,7 +198,7 @@
     G.fase = 'espera'; const e = estiloAtual(), mu = F.musica; G.sinc = null;
     if (mu && e && G.J.motor !== 'estatua') {
       const msg = G.p.querySelector('.tv-msg'); const tm = setTimeout(() => { msg.hidden = false; msg.innerHTML = '<b>Carregando a música…</b><span>Só um instante.</span>'; }, 250);
-      if (G.J.simples) try { mu.volume(cfg.vol); await mu.tocarAcelerando(G.J.mus, TXS[G.J.motor].vezes, (G.J.motor === 'corrida' ? PLANO_CR : PLANO)[cfg.nivel].vel[0]); const g = mu.grade(), r = mu.relogio() || 0; G.sinc = { p: g.p, T0: mu.proxBatida(Math.max(0, r) + 3.4, 4) }; }
+      if (G.J.simples) try { mu.volume(cfg.vol); await mu.tocarAcelerando(G.J.mus, TXS[G.J.tema || G.J.motor].vezes, (G.J.motor === 'corrida' ? PLANO_CR : G.J.tema === 'lava' ? PLANO_LAVA : PLANO)[cfg.nivel].vel[0]); const g = mu.grade(), r = mu.relogio() || 0; G.sinc = { p: g.p, T0: mu.proxBatida(Math.max(0, r) + 3.4, 4) }; }
       catch (err) { msg.hidden = false; msg.innerHTML = '<b>Não consegui tocar a música.</b><span>Vamos jogar sem ela.</span>'; await new Promise(ok => setTimeout(ok, 1800)); }
       else try { mu.volume(cfg.vol); await mu.tocar(e, MULT[cfg.nivel], null, 0, ehArq() ? cfg.vezes : 0); const g = mu.grade(); const r = mu.relogio() || 0; if (g) G.sinc = { p: g.p, T0: mu.proxBatida(Math.max(0, r) + 3.4, 4) }; }
       catch (err) { msg.hidden = false; msg.innerHTML = '<b>Não consegui tocar a música.</b><span>Vamos jogar sem ela.</span>'; await new Promise(ok => setTimeout(ok, 1800)); }
@@ -211,9 +212,9 @@
   function efeito(ok, txt) { G.total++; if (ok) G.pontos++; G.efeito = { ok, txt: txt || (ok ? 'Boa!' : 'Quase!'), t: .9 }; som(ok ? 1046 : 220, ok ? .18 : .3, ok ? 'sine' : 'square', ok ? .15 : .07); }
   function terminar() {
     G.fim = true; const gr = F.musica && F.musica.tocando() && F.musica.grade(); const natural = !!(gr && gr.vezes); if (!natural) musica(false); else F.musica.pausar(false); const pct = G.total ? G.pontos / G.total : 1; setTimeout(() => { if (natural) return; if (F.musica) F.musica.vitoria(); else { som(784, .2); setTimeout(() => som(1046, .4), 200); } }, 350);
-    fala(G.cr ? `Uau! Você pegou ${G.cr.pegou} moedas!` : G.pc ? `Uau! Você deu ${G.pc.pulos} pulos!` : G.cam ? `Muito bem! Você acertou ${G.pontos} de ${G.total}.` : 'Muito bem! Agora beba água e respire fundo.');
+    fala(G.cr ? `Uau! Você pegou ${G.cr.pegou} moedas!` : G.pc && G.J.tema === 'lava' ? `Você atravessou a lava com ${G.pc.pulos} pulos!` : G.pc ? `Uau! Você deu ${G.pc.pulos} pulos!` : G.cam ? `Muito bem! Você acertou ${G.pontos} de ${G.total}.` : 'Muito bem! Agora beba água e respire fundo.');
     const msg = G.p.querySelector('.tv-msg'); msg.hidden = false;
-    msg.innerHTML = `<b>${pct >= .7 ? 'Arrasou!' : 'Muito bem!'}</b><span>${G.cr ? `Você pulou ${G.cr.pulou} cavaletes${G.cr.abaixou ? `, abaixou em ${G.cr.abaixou} arcos` : ''}, fugiu de ${G.cr.fugiu} trens e pegou <em class="pc-num">${G.cr.pegou}</em> moedas!` : G.pc ? `Você deu <em class="pc-num">${G.pc.pulos}</em> pulos${G.cam ? ` e acertou ${G.pontos} de ${G.total} cores` : ''}!` : G.cam ? `Você acertou ${G.pontos} de ${G.total}.` : `Você enfrentou ${G.total} desafios!`}</span><span class="tv-pausa">Pausa ativa: beba água e respire fundo 3 vezes.</span><div class="tv-fim-b"><button class="tv-b tv-b-p" data-f="de-novo">Jogar de novo</button><button class="tv-b" data-f="sair">Sair</button></div>`;
+    msg.innerHTML = `<b>${pct >= .7 ? 'Arrasou!' : 'Muito bem!'}</b><span>${G.cr ? `Você pulou ${G.cr.pulou} cavaletes${G.cr.abaixou ? `, abaixou em ${G.cr.abaixou} arcos` : ''}, fugiu de ${G.cr.fugiu} trens e pegou <em class="pc-num">${G.cr.pegou}</em> moedas!` : G.pc && G.J.tema === 'lava' ? `Você atravessou a lava com <em class="pc-num">${G.pc.pulos}</em> pulos!` : G.pc ? `Você deu <em class="pc-num">${G.pc.pulos}</em> pulos${G.cam ? ` e acertou ${G.pontos} de ${G.total} cores` : ''}!` : G.cam ? `Você acertou ${G.pontos} de ${G.total}.` : `Você enfrentou ${G.total} desafios!`}</span><span class="tv-pausa">Pausa ativa: beba água e respire fundo 3 vezes.</span><div class="tv-fim-b"><button class="tv-b tv-b-p" data-f="de-novo">Jogar de novo</button><button class="tv-b" data-f="sair">Sair</button></div>`;
     msg.querySelector('[data-f=sair]').onclick = () => G && G.sair(); msg.querySelector('[data-f=de-novo]').onclick = () => { const id = G.id; G.sair(); abrirPalco(id); };
     desligarCamera();
   }
@@ -275,16 +276,16 @@
     return fila ? [-1, 0, 1].map(f => ({ f, gx: f, gy: 0 })) : [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([gx, gy]) => ({ f: null, gx, gy }));
   }
   function atuPulacor() {
-    const p = G.sinc ? G.sinc.p : .5, PL = PLANO[cfg.nivel] || PLANO.medio, mu = F.musica;
+    const lava = G.J.tema === 'lava', PLs = lava ? PLANO_LAVA : PLANO, p = G.sinc ? G.sinc.p : .5, PL = PLs[cfg.nivel] || PLs.medio, FB = lava ? 64 : 32, mu = F.musica;
     if (!G.pc) {
-      const pads = padsPC(); const cores = PC_CORES.slice().sort(() => G.r() - .5); pads.forEach((d, i) => d.cor = cores[i]);
+      const pads = padsPC(); const cores = PC_CORES.slice().sort(() => G.r() - .5); pads.forEach((d, i) => d.cor = lava ? pedraNome(pads.length, i) : cores[i]);
       G.pc = { p, PL, pads, est: 0, alvo: -1, pouso: 0, n: 4, pul: 0, ultB: -1, pulos: 0, conta: 0, acabou: false, fx: [], hop: -1e9, banner: 0 };
       chamaCor(4 * p); return;
     }
-    const pc = G.pc; const est = Math.min(PL.vel.length - 1, Math.floor(G.t / p / 32 + 1e-6));
+    const pc = G.pc; const est = Math.min(PL.vel.length - 1, Math.floor(G.t / p / FB + 1e-6));
     if (est > pc.est) {
-      pc.est = est; if (mu) mu.velocidade(PL.vel[est]); pc.banner = performance.now(); fala('Mais rápido!'); subida();
-      const cs = pc.pads.map(d => d.cor).sort(() => G.r() - .5); pc.pads.forEach((d, i) => d.cor = cs[i]); // as cores trocam de lugar
+      pc.est = est; if (mu) mu.velocidade(PL.vel[est]); pc.banner = performance.now(); fala(lava ? 'A lava esquentou!' : 'Mais rápido!'); subida();
+      if (!lava) { const cs = pc.pads.map(d => d.cor).sort(() => G.r() - .5); pc.pads.forEach((d, i) => d.cor = cs[i]); } // as cores trocam de lugar
     }
     const b = Math.floor((G.t + 1e-3) / p);
     if (b !== pc.ultB) {
@@ -295,7 +296,7 @@
     if (G.t >= pc.pouso - 1e-3 && !pc.acabou) {
       const d = pc.pads[pc.alvo]; const ok = !G.cam || !S.base || d.f === null || S.faixa === d.f;
       G.total++; if (ok) G.pontos++; pc.pulos++; pc.conta++; som(ok ? 1046 : 260, .12, ok ? 'triangle' : 'square', ok ? .12 : .06);
-      pc.fx.push({ t: performance.now(), i: pc.alvo, ok, txt: ok ? ['Boa!', 'Isso!', 'Uhuu!', 'Show!'][pc.conta % 4] : 'Quase!' });
+      pc.fx.push({ t: performance.now(), i: pc.alvo, ok, txt: ok ? (lava ? ['Ufa!', 'Salvo!', 'Boa!', 'Isso!'] : ['Boa!', 'Isso!', 'Uhuu!', 'Show!'])[pc.conta % 4] : 'Quase!' });
       const vel = PL.vel[pc.est]; let n = PL.n[pc.est]; while (n * p / vel < .62) n *= 2; // nunca menos de ~0,6 s para trocar de cor
       const prox = pc.pouso + n * p;
       if (prox > G.fimT + 1e-3) { pc.acabou = true; return; }
@@ -306,7 +307,7 @@
   function chamaCor(pouso) {
     const pc = G.pc; let a; do { a = Math.floor(G.r() * pc.pads.length); } while (a === pc.alvo); pc.alvo = a; pc.pouso = pouso;
     const c = pc.pads[a].cor; som(c[2], .14, 'triangle', .11);
-    const real = (pouso - G.t) / (F.musica ? F.musica.velocidadeAtual() : 1); if (real >= 1.4) fala(c[0] + '!'); // no ritmo rápido não dá tempo de falar: vale a cor e o som
+    const real = (pouso - G.t) / (F.musica ? F.musica.velocidadeAtual() : 1); if (real >= 1.4) fala(c[3] || c[0] + '!'); // no ritmo rápido não dá tempo de falar: vale a cor e o som
   }
   function subida() { if (!ac) return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = 'sawtooth'; o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(1400, t + .45); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.07, t + .1); g.gain.exponentialRampToValueAtTime(.0001, t + .5); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .55); }
 
@@ -485,6 +486,100 @@
   function cavaleteChao(w, h, u) { const cx = G.cx; brilho('#FF2D55', 20); cx.save(); cx.beginPath(); cx.rect(-w / 2, -h, w, h); cx.clip(); cx.fillStyle = '#fff'; cx.fillRect(-w / 2, -h, w, h); cx.fillStyle = '#FF2D55'; for (let x = -w / 2 - h; x < w / 2; x += h * 2) { cx.beginPath(); cx.moveTo(x, 0); cx.lineTo(x + h, 0); cx.lineTo(x + h * 2, -h); cx.lineTo(x + h, -h); cx.fill(); } cx.restore(); cx.fillStyle = '#FF8FA8'; [-1, 1].forEach(sd => cx.fillRect(sd * w * .4 - .4 * u, -h * 1.8, .8 * u, h * 2.6)); cx.shadowBlur = 0; }
   function corredorChao(x, y, r, u, pulo) { const cx = G.cx, k = 1 + pulo * .45; brilho('#2FD5FF', 30); cx.strokeStyle = '#2FD5FF'; cx.lineWidth = .7 * u; cx.beginPath(); cx.arc(x, y, r * k, 0, 7); cx.stroke(); cx.fillStyle = 'rgba(47,213,255,.35)'; cx.fill(); cx.shadowBlur = 0; txt('VOCÊ', x, y, r * .55, '#fff'); }
 
+  /* ── O chão é lava ── usa o motor do Pula nas cores (pedra segura = a cor chamada), com cenário de vulcão */
+  const PLANO_LAVA = {
+    facil: { vel: [1, 1.03, 1.06, 1.09, 1.12, 1.15], n: [8, 8, 4, 4, 4, 4], pul: [0, 0, 0, 2, 2, 2] },
+    medio: { vel: [1, 1.04, 1.08, 1.12, 1.16, 1.2], n: [4, 4, 4, 2, 4, 2], pul: [0, 0, 2, 0, 1, 1] },
+    rapido: { vel: [1.03, 1.07, 1.11, 1.15, 1.19, 1.23], n: [4, 2, 2, 2, 2, 2], pul: [0, 0, 1, 0, 1, 1] },
+  };
+  function pedraNome(n, i) {
+    if (n === 3) return [['Esquerda', '#2FD5FF', 523, 'Pedra da esquerda!'], ['Meio', '#2FD5FF', 659, 'Pedra do meio!'], ['Direita', '#2FD5FF', 784, 'Pedra da direita!']][i];
+    return [['1', '#2FD5FF', 523, 'Pedra um!'], ['2', '#2FD5FF', 587, 'Pedra dois!'], ['3', '#2FD5FF', 659, 'Pedra três!'], ['4', '#2FD5FF', 784, 'Pedra quatro!']][i];
+  }
+  const BRASA = Array.from({ length: 40 }, (_, i) => ({ x: (i * .618) % 1, v: .3 + (i * 37 % 10) / 15, s: 1 + i % 3, f: i * 1.7 }));
+  const md = (v, m) => ((v % m) + m) % m;
+  function lavaFundo(W, H, u, quente) {
+    const cx = G.cx, t = performance.now() / 1000, chao = G.vista === 'chao', hy = chao ? 0 : H * .38;
+    if (!chao) {
+      const ce = cx.createLinearGradient(0, 0, 0, hy); ce.addColorStop(0, '#0E0302'); ce.addColorStop(1, '#3A0C03'); cx.fillStyle = ce; cx.fillRect(0, 0, W, hy);
+      // vulcão ao fundo, com a cratera brilhando e fumaça
+      cx.fillStyle = '#1C0603'; cx.beginPath(); cx.moveTo(W * .16, hy); cx.lineTo(W * .42, hy * .36); cx.lineTo(W * .5, hy * .42); cx.lineTo(W * .58, hy * .34); cx.lineTo(W * .84, hy); cx.fill();
+      const cr = cx.createRadialGradient(W * .5, hy * .38, 0, W * .5, hy * .38, W * .15); cr.addColorStop(0, `rgba(255,120,20,${.65 + .2 * Math.sin(t * 3)})`); cr.addColorStop(1, 'rgba(255,60,0,0)'); cx.fillStyle = cr; cx.fillRect(0, 0, W, hy);
+      cx.strokeStyle = 'rgba(255,120,30,.6)'; cx.lineWidth = .6 * u; cx.beginPath(); cx.moveTo(W * .47, hy * .4); cx.lineTo(W * .44, hy * .7); cx.lineTo(W * .46, hy); cx.moveTo(W * .54, hy * .38); cx.lineTo(W * .57, hy * .75); cx.stroke();
+      for (let i = 0; i < 6; i++) { const k = (t * .08 + i / 6) % 1; cx.fillStyle = `rgba(70,45,45,${.35 * (1 - k)})`; cx.beginPath(); cx.arc(W * .5 + Math.sin(i * 2 + t * .5) * W * .03 * (1 + k * 3), hy * .36 - k * hy * .45, W * (.02 + k * .06), 0, 7); cx.fill(); }
+      cx.fillStyle = '#140402'; cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(W * .1, 0); cx.lineTo(W * .06, hy * .6); cx.lineTo(W * .12, hy); cx.lineTo(0, hy); cx.fill(); cx.beginPath(); cx.moveTo(W, 0); cx.lineTo(W * .9, 0); cx.lineTo(W * .95, hy * .5); cx.lineTo(W * .87, hy); cx.lineTo(W, hy); cx.fill();
+    }
+    // a lava: quente no meio, mais escura nas bordas
+    const lg = cx.createLinearGradient(0, hy, 0, H); lg.addColorStop(0, '#FFB21A'); lg.addColorStop(.35, '#FF5A0A'); lg.addColorStop(1, '#A8150A'); cx.fillStyle = lg; cx.fillRect(0, hy, W, H - hy);
+    // placas de crosta escura flutuando devagar
+    for (let i = 0; i < 18; i++) {
+      const z = chao ? 1 : .3 + (i % 6) / 6 * .9;
+      const y = chao ? md(i * .37 + t * .015, 1) * H : hy + (H - hy) * ((i % 6) / 6 + .06), x = (md(i * .29 + t * .02 * (i % 2 ? 1 : -1), 1.2) - .1) * W;
+      const rx = W * .085 * z, ry = rx * (chao ? .7 : .28);
+      cx.fillStyle = chao ? 'rgba(55,10,3,.38)' : 'rgba(55,10,3,.55)'; cx.beginPath(); for (let a = 0; a < 6.28; a += .7) { const rr = 1 + .25 * Math.sin(a * 3 + i); cx.lineTo(x + Math.cos(a) * rx * rr, y + Math.sin(a) * ry * rr); } cx.closePath(); cx.fill();
+    }
+    // veios amarelos correndo
+    cx.lineWidth = .5 * u;
+    for (let r = 0; r < 10; r++) { const y0 = chao ? (r + .5) / 10 * H : hy + (H - hy) * Math.pow((r + .5) / 10, 1.4); cx.strokeStyle = `rgba(255,230,120,${.22 + .2 * Math.sin(t * 2 + r)})`; cx.beginPath(); for (let x = 0; x <= W; x += W / 40) { const yy = y0 + Math.sin(x / W * 12 + t * 1.5 + r * 1.3) * (chao ? 1.2 : .4 + r * .12) * u; if (x) cx.lineTo(x, yy); else cx.moveTo(x, yy); } cx.stroke(); }
+    // bolhas que crescem e estouram
+    for (let i = 0; i < 12; i++) {
+      const per = 1.6 + (i % 4) * .4, k = md(t + i * .53, per) / per, x = ((i * .41) % 1) * W, y = chao ? ((i * .67) % 1) * H : hy + (H - hy) * (.1 + ((i * .67) % 1) * .85);
+      const z = chao ? 1 : .3 + (y - hy) / (H - hy), r = (k < .8 ? k / .8 : 1) * 1.6 * u * z * (1 + i % 3 * .4), sy = chao ? 1 : .6;
+      if (k < .8) { cx.fillStyle = '#FFD45A'; cx.beginPath(); cx.ellipse(x, y, r, r * sy, 0, 0, 7); cx.fill(); }
+      else { const a = (k - .8) / .2; cx.strokeStyle = `rgba(255,220,120,${1 - a})`; cx.lineWidth = .3 * u; cx.beginPath(); cx.ellipse(x, y, r * (1 + a * 1.5), r * (1 + a * 1.5) * sy, 0, 0, 7); cx.stroke(); }
+    }
+    BRASA.forEach(b => { const k = md(t * b.v * .25 + b.f, 1), x = b.x * W + Math.sin(t + b.f) * 2 * u, y = H - k * H * (chao ? 1 : .9); cx.fillStyle = `rgba(255,${150 + b.s * 30},60,${(1 - k) * .9})`; cx.fillRect(x, y, b.s * .35 * u, b.s * .35 * u); });
+    if (quente) { cx.fillStyle = `rgba(255,60,0,${.15 * quente})`; cx.fillRect(0, 0, W, H); }
+  }
+  function pedra(x, y, rx, ry, alvo, sem, u, quente, rotulo, pu) {
+    const cx = G.cx, chao = G.vista === 'chao', vy = chao ? rx : ry, alt = chao ? 0 : ry * .9;
+    const gl = cx.createRadialGradient(x, y + alt * .5, rx * .6, x, y + alt * .5, rx * 1.5); gl.addColorStop(0, 'rgba(255,200,80,.5)'); gl.addColorStop(1, 'rgba(255,90,0,0)'); cx.fillStyle = gl; cx.beginPath(); cx.ellipse(x, y + alt * .5, rx * 1.5, vy * 1.5, 0, 0, 7); cx.fill();
+    const forma = (ox, oy, sx, sy) => { cx.beginPath(); for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283, j = 1 + .07 * Math.sin(i * 2.7 + sem); cx.lineTo(ox + Math.cos(a) * sx * j, oy + Math.sin(a) * sy * j); } cx.closePath(); };
+    if (!chao) { cx.fillStyle = '#2B1E1A'; forma(x, y + alt, rx, ry); cx.fill(); cx.fillRect(x - rx * .97, y, rx * 1.94, alt); }
+    const tg = cx.createLinearGradient(x, y - vy, x, y + vy); tg.addColorStop(0, alvo ? '#B8F0FF' : '#8A7468'); tg.addColorStop(1, alvo ? '#2F86A8' : '#4A3A33'); cx.fillStyle = tg;
+    if (alvo) brilho('#2FD5FF', 30 + 40 * pu); forma(x, y, rx, vy); cx.fill(); cx.shadowBlur = 0;
+    if (!alvo) { cx.fillStyle = 'rgba(255,255,255,.08)'; forma(x - rx * .15, y - vy * .2, rx * .5, vy * .4); cx.fill(); }
+    if (quente > 0 && !alvo) { cx.fillStyle = `rgba(255,70,0,${.55 * quente})`; forma(x, y, rx, vy); cx.fill(); cx.strokeStyle = `rgba(255,220,100,${quente})`; cx.lineWidth = .35 * u; cx.beginPath(); for (let i = 0; i < 4; i++) { const a = i * 1.7 + sem; cx.moveTo(x, y); cx.lineTo(x + Math.cos(a) * rx * .8, y + Math.sin(a) * vy * .8); } cx.stroke(); }
+    if (alvo) { cx.strokeStyle = '#fff'; cx.lineWidth = .8 * u; forma(x, y, rx * 1.02, vy * 1.02); cx.stroke(); }
+    if (rotulo) txt(rotulo, x, y, vy * .9, alvo ? '#fff' : 'rgba(255,255,255,.6)');
+  }
+  function lavaDes(W, H, u) {
+    const cx = G.cx, pc = G.pc, agora = performance.now(), chao = G.vista === 'chao', pu = pulso();
+    const falta = pc ? Math.max(0, pc.pouso - G.t) : 9, quente = pc && !pc.acabou ? Math.max(0, 1 - falta / (pc.p * 2)) : 0;
+    lavaFundo(W, H, u, pc && pc.pul ? .5 + .5 * pu : 0); if (!pc) return;
+    const p = pc.p, bat = Math.ceil(falta / p - 1e-3), q = Math.min(1, falta / (pc.n * p)), hop = Math.max(0, 1 - (agora - pc.hop) / 260);
+    pc.pads.forEach((d, i) => {
+      const g = geoPC(W, H, d), alvo = i === pc.alvo && !pc.acabou, afunda = alvo ? 0 : quente * .35, bob = Math.sin(agora / 600 + i * 1.3) * .05;
+      const y = g.y + g.ry * (afunda + bob) * (chao ? .3 : 1) - (alvo ? hop * g.ry * .25 : 0), vy = chao ? g.rx : g.ry;
+      pedra(g.x, y, g.rx * (chao ? 1 - afunda * .2 : 1), g.ry, alvo, i * 3.1, u, quente, chao ? d.cor[0] : '', pu);
+      if (alvo) { const e = 1 + 1.3 * q; cx.globalAlpha = .25 + .75 * (1 - q); brilho('#2FD5FF', 30); cx.strokeStyle = '#9FE8FF'; cx.lineWidth = (.6 + 1.2 * (1 - q)) * u; cx.beginPath(); cx.ellipse(g.x, y, g.rx * e, vy * e, 0, 0, 7); cx.stroke(); cx.shadowBlur = 0; cx.globalAlpha = 1;
+        if (bat >= 1 && bat <= 3 && pc.n >= 4 && !pc.pul) txt(String(bat), g.x, chao ? y : y - g.ry * 2.6, chao ? g.rx * .8 : g.ry * 2, '#fff');
+        if (hop > 0) txt('PULA!', g.x, y - vy - 4 * u, 4.5 * u, '#fff'); }
+      if (G.cam && S.base && d.f === S.faixa) { brilho('#fff', 20); cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(g.x, y - (chao ? 0 : g.ry * 1.6), 1.4 * u, 0, 7); cx.fill(); cx.shadowBlur = 0; }
+    });
+    pc.fx = pc.fx.filter(f => agora - f.t < 800);
+    pc.fx.forEach(f => { const g = geoPC(W, H, pc.pads[f.i]), vy = chao ? g.rx : g.ry, a = (agora - f.t) / 800; cx.globalAlpha = 1 - a;
+      for (let j = 0; j < 18; j++) { const ang = j / 18 * 6.283, r = a * 1.8; cx.fillStyle = j % 2 ? '#FFB21A' : '#fff'; cx.beginPath(); cx.arc(g.x + Math.cos(ang) * g.rx * r, g.y + Math.sin(ang) * vy * r - (j % 3 === 0 ? a * 6 * u : 0), Math.max(.1, 1 - a) * u, 0, 7); cx.fill(); }
+      txt(f.txt, g.x, g.y - vy * (chao ? 1 : 2.5) - 4 * u - a * 5 * u, 5 * u, f.ok ? '#fff' : '#FF8A2B'); cx.globalAlpha = 1; });
+    const sb = cx.createLinearGradient(0, 0, 0, H * .22); sb.addColorStop(0, 'rgba(20,3,0,.75)'); sb.addColorStop(1, 'rgba(20,3,0,0)'); cx.fillStyle = sb; cx.fillRect(0, 0, W, H * .22); // faixa escura para ler os textos
+    const al = pc.pads[pc.alvo] && pc.pads[pc.alvo].cor;
+    if (al && !pc.acabou) { const t = falta < p * .55 ? 'PULA!' : chao ? `PEDRA ${al[0]}!` : al[0] === 'Esquerda' ? '◀ ESQUERDA!' : al[0] === 'Direita' ? 'DIREITA! ▶' : 'MEIO!'; txt(t, W / 2, H * (chao ? .115 : .16), (chao ? 7.5 : 11) * u * (1 + .06 * pu), '#9FE8FF'); }
+    if (pc.pul && hop > 0) txt('CHÃO QUENTE! PULA!', W / 2, H * (chao ? .2 : .27), 4.5 * u, '#FFD45A');
+    txt(String(pc.pulos), 4 * u, 6.5 * u, 7 * u, '#fff', 'left'); txt('pulos', 4 * u, 12 * u, 2.6 * u, '#FFC58A', 'left');
+    medidor(W, u, pc.est, pc.PL.vel.length);
+    const pr = Math.max(0, Math.min(1, G.t / G.fimT)); cx.fillStyle = 'rgba(0,0,0,.3)'; cx.fillRect(W * .25, H - 2.6 * u, W * .5, .7 * u); brilho('#2FD5FF', 12); cx.fillStyle = '#9FE8FF'; cx.fillRect(W * .25, H - 2.6 * u, W * .5 * pr, .7 * u); cx.shadowBlur = 0;
+    const bt = (agora - pc.banner) / 1400; if (pc.banner && bt < 1) { cx.fillStyle = `rgba(255,90,0,${.35 * (1 - bt) * (1 - bt)})`; cx.fillRect(0, 0, W, H); cx.globalAlpha = bt < .8 ? 1 : (1 - bt) * 5; txt('A LAVA ESQUENTOU!', W / 2, H * .3, 10 * u * (.7 + .3 * Math.min(1, bt * 5)), '#FFD45A'); cx.globalAlpha = 1; }
+  }
+  const miniLava = v => v === 'tv'
+    ? '<svg viewBox="0 0 120 70"><rect x="14" y="4" width="92" height="50" rx="4" fill="#FF5A0A"/><rect x="14" y="4" width="92" height="18" rx="4" fill="#2A0803"/><path d="M42 22l16-14 8 4 14 10z" fill="#1C0603"/><path d="M50 54h20l6 10H44z" fill="#9CA3AF"/><ellipse cx="34" cy="38" rx="10" ry="4" fill="#6B5A50"/><ellipse cx="60" cy="38" rx="10" ry="4" fill="#9FE8FF" stroke="#fff"/><ellipse cx="86" cy="38" rx="10" ry="4" fill="#6B5A50"/></svg>'
+    : '<svg viewBox="0 0 120 70"><path d="M8 66l18-46h68l18 46z" fill="#FF5A0A"/><rect x="50" y="2" width="20" height="9" rx="3" fill="#6B7280"/><path d="M55 11l-10 12M65 11l10 12" stroke="#FDE68A" stroke-width="1.5" stroke-dasharray="2 2"/><ellipse cx="46" cy="34" rx="8" ry="6" fill="#6B5A50"/><ellipse cx="74" cy="34" rx="8" ry="6" fill="#9FE8FF" stroke="#fff"/><ellipse cx="42" cy="53" rx="10" ry="7" fill="#6B5A50"/><ellipse cx="78" cy="53" rx="10" ry="7" fill="#6B5A50"/></svg>';
+  const heroLava = () => `<svg class="pc-hero-svg" viewBox="0 0 200 120" aria-hidden="true"><defs><linearGradient id="lvg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB21A"/><stop offset=".4" stop-color="#FF5A0A"/><stop offset="1" stop-color="#A8150A"/></linearGradient><filter id="lvf" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="2.2"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <rect width="200" height="120" rx="14" fill="#1A0502"/><path d="M30 46l52-30 10 6 14-8 64 32z" fill="#2A0803"/><circle cx="96" cy="18" r="10" fill="#FF7A14" opacity=".55" filter="url(#lvf)"/><rect y="46" width="200" height="74" rx="0" fill="url(#lvg)"/><path d="M0 120h200V106q-14 8-200 14z" fill="#A8150A"/>
+    <g stroke="#FFE278" stroke-opacity=".6" stroke-width="1.2" fill="none"><path d="M0 62q25-5 50 0t50 0 50 0 50 0"/><path d="M0 80q25-6 50 0t50 0 50 0 50 0"/><path d="M0 100q25-6 50 0t50 0 50 0 50 0"/></g>
+    <ellipse cx="45" cy="84" rx="24" ry="8" fill="#2B1E1A"/><ellipse cx="45" cy="78" rx="24" ry="8" fill="#7A665C"/><ellipse cx="155" cy="84" rx="24" ry="8" fill="#2B1E1A"/><ellipse cx="155" cy="78" rx="24" ry="8" fill="#7A665C"/>
+    <g filter="url(#lvf)"><ellipse cx="100" cy="84" rx="24" ry="8" fill="#2B1E1A"/><ellipse cx="100" cy="78" rx="24" ry="8" fill="#9FE8FF" stroke="#fff" stroke-width="1.5"/></g><circle cx="70" cy="96" r="2.5" fill="#FFD45A"/><circle cx="130" cy="66" r="2" fill="#FFD45A"/>
+    <text x="100" y="40" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="16" fill="#9FE8FF" filter="url(#lvf)">MEIO!</text></svg>`;
+
   /* ── motor 3: dança e estátua ── */
   const PROMPTS = ['Dance do seu jeito!', 'Dance como um robô!', 'Pule como um canguru!', 'Gire como um pião!', 'Bata asas como um passarinho!', 'Rebole como uma gelatina!', 'Marche como um soldado!', 'Nade no ar como um peixe!'];
   function atuEstatua(dt) {
@@ -503,11 +598,11 @@
   function desenha() {
     const { cx, cv } = G; const W = cv.width, H = cv.height, u = Math.min(W, H) / 100;
     const g = cx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#050816'); g.addColorStop(1, '#111A3A'); cx.fillStyle = g; cx.fillRect(0, 0, W, H);
-    if (G.fase === 'jogo' || G.fim) ({ obst: G.vista === 'chao' ? obstChao : obstTV, zonas: zonasDes, estatua: estatuaDes, pulacor: pulacorDes, corrida: corridaDes })[G.J.motor](W, H, u);
+    if (G.fase === 'jogo' || G.fim) ({ obst: G.vista === 'chao' ? obstChao : obstTV, zonas: zonasDes, estatua: estatuaDes, pulacor: G.J.tema === 'lava' ? lavaDes : pulacorDes, corrida: corridaDes })[G.J.motor](W, H, u);
     // textos grandes
     cx.textAlign = 'center'; cx.textBaseline = 'middle';
     if (G.fase === 'calib') { txt('Fique de frente para a câmera', W / 2, H * .18, 6 * u, '#fff'); txt('com o corpo inteiro aparecendo, paradinho', W / 2, H * .27, 3.6 * u, '#A5B4FC'); boneco(W / 2 - 18 * u, H * .34, 36 * u, 52 * u, true); }
-    if (G.fase === 'prep' && G.J.motor === 'pulacor') fundoPC(W, H, u, 1);
+    if (G.fase === 'prep' && G.J.motor === 'pulacor') G.J.tema === 'lava' ? lavaFundo(W, H, u, 0) : fundoPC(W, H, u, 1);
     if (G.fase === 'prep' && G.J.motor === 'corrida') fundoCorrida(W, H, u);
     if (G.fase === 'prep' && G.conta > 0) { txt(G.J.t, W / 2, H * .3, 6 * u, '#fff'); if (G.conta > 3) txt('Prepare-se…', W / 2, H * .55, 9 * u, '#A5B4FC'); else txt(String(Math.ceil(G.conta)), W / 2, H * .55, 22 * u, NEON[Math.ceil(G.conta) % 6]); if (G.vista === 'chao' && G.J.motor === 'obst') txt('Fique na zona do jogador, embaixo', W / 2, H * .78, 3.6 * u, '#A5B4FC'); }
     if (G.efeito) { cx.globalAlpha = Math.min(1, G.efeito.t * 2); txt(G.efeito.txt, W / 2, H * .3, 10 * u, G.efeito.ok ? '#A3E635' : '#FB923C'); cx.globalAlpha = 1; }
