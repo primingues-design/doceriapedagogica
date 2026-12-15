@@ -111,11 +111,11 @@
     'fase-do-bem': { n: 'Fase do Bem', ico: '🌈', arq: 'fase-do-bem.mp3', bpm: 160, t0: .086, loopFim: 126.086, dur: 129.93 },
     'baleia': { n: 'Baleia', ico: '🐳', arq: 'baleia.mp3', bpm: 160, t0: .134, loopFim: 36.134, dur: 41.44 },
     'jump': { n: 'Jump (curtinha)', ico: '⭐', arq: 'jump.mp3', bpm: 128, t0: .476, loopFim: 45.476, dur: 48.73, soCores: true },
-    'central-de-ferias': { n: 'Central de Férias', ico: '🏖️', arq: 'central-de-ferias.mp3', bpm: 95, t0: .318, loopFim: 212.529, dur: 217.56 },
   };
   const BASE = '/assets/ferias/musica/';
   const cache = new Map(); // guarda no máximo 2 músicas decodificadas (economiza memória)
   let saidaArq = null, fonte = null, inicio = 0, grade = null, pausada = false, vigia = null;
+  let elem = null, elemUlt = 0; const wavCache = new Map(); // modo "acelerando": a música toca num <audio> que muda a velocidade sem mudar o tom
   // duração (em segundos) de tocar a música n vezes: (n-1) voltas + a música inteira
   const duracao = (id, n) => { const M = MUSICAS[id]; return M ? (n - 1) * (M.loopFim - M.t0) + M.dur : 0; };
   function carregar(id) {
@@ -131,6 +131,7 @@
     const f = fade == null ? .25 : fade;
     if (master && ctx) { const g = master; try { g.gain.cancelScheduledValues(ctx.currentTime); g.gain.setValueAtTime(g.gain.value, ctx.currentTime); g.gain.linearRampToValueAtTime(0, ctx.currentTime + f + .01); } catch (e) {} setTimeout(() => { try { g.disconnect(); } catch (e) {} }, (f + .5) * 1000); }
     if (fonte) { const s = fonte; fonte = null; try { s.stop(ctx.currentTime + f + .05); } catch (e) {} }
+    if (elem) { const a = elem; elem = null; setTimeout(() => { try { a.pause(); a.removeAttribute('src'); a.load(); } catch (e) {} }, (f + .1) * 1000); }
   }
   function tocar(id, mult, semente, desde, vezes) {
     if (MUSICAS[id]) return tocarArquivo(id, desde, vezes);
@@ -157,14 +158,47 @@
     s.onended = () => { if (fonte === s) { ligado = false; fonte = null; } };
     return true;
   }
+  /* ── tocar acelerando (Pula nas cores) ──
+     Monta a música "n vezes" emendada numa faixa só (as voltas caem certinho na batida) e toca num <audio>
+     com preservesPitch: dá para acelerar sem a voz ficar fina. O relógio continua sendo "posição na música". */
+  function faixaWav(id, buf, vezes) {
+    const chave = id + ':' + vezes; if (wavCache.has(chave)) return wavCache.get(chave);
+    const M = MUSICAS[id], sr = buf.sampleRate, nc = Math.min(2, buf.numberOfChannels);
+    const a = Math.round(M.t0 * sr), b = Math.round(Math.min(M.loopFim, buf.duration) * sr), e = buf.length;
+    const seg = [[0, b]]; for (let i = 0; i < vezes - 2; i++) seg.push([a, b]); if (vezes > 1) seg.push([a, e]); else seg[0] = [0, e];
+    const n = seg.reduce((t, [x, y]) => t + y - x, 0), ab = new ArrayBuffer(44 + n * nc * 2), v = new DataView(ab);
+    const str = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+    str(0, 'RIFF'); v.setUint32(4, 36 + n * nc * 2, true); str(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, nc, true);
+    v.setUint32(24, sr, true); v.setUint32(28, sr * nc * 2, true); v.setUint16(32, nc * 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, n * nc * 2, true);
+    const ch = [0, 1].slice(0, nc).map(c => buf.getChannelData(c)); let o = 44;
+    for (const [x, y] of seg) for (let i = x; i < y; i++) for (let c = 0; c < nc; c++) { const q = Math.max(-1, Math.min(1, ch[c][i])); v.setInt16(o, q < 0 ? q * 32768 : q * 32767, true); o += 2; }
+    const url = URL.createObjectURL(new Blob([ab], { type: 'audio/wav' })); wavCache.forEach(u => URL.revokeObjectURL(u)); wavCache.clear(); wavCache.set(chave, url); return url;
+  }
+  async function tocarAcelerando(id, vezes, vel) {
+    const M = MUSICAS[id]; const buf = await carregar(id); const url = faixaWav(id, buf, vezes);
+    pararTudo(0); preparar();
+    if (!saidaArq) { saidaArq = ctx.createGain(); saidaArq.connect(ctx.destination); }
+    saidaArq.gain.value = volArq(); master = ctx.createGain(); master.gain.value = 1; master.connect(saidaArq);
+    const a = new Audio(); a.src = url; a.preservesPitch = a.mozPreservesPitch = a.webkitPreservesPitch = true; a.playbackRate = vel || 1;
+    ctx.createMediaElementSource(a).connect(master); if (ctx.state !== 'running') await ctx.resume();
+    await a.play(); elem = a; elemUlt = 0; atualId = id; ligado = true; pausada = false;
+    const L = Math.min(M.loopFim, buf.duration) - M.t0;
+    grade = { p: 60 / M.bpm, b0: M.t0, fim: Infinity, vezes, fimJogo: M.loopFim + (vezes - 1) * L, fimMusica: duracao(id, vezes) };
+    a.onended = () => { if (elem === a) { ligado = false; elem = null; } };
+    return true;
+  }
+  function velocidade(r) { if (elem) elem.playbackRate = r; }
   function parar(fade) { pararTudo(fade); }
   // relógio da música em segundos (contínuo, mesmo depois de dar a volta), descontando o atraso da saída de som
-  function relogio() { if (!ligado || !ctx) return null; const lat = (ctx.outputLatency || 0) + (ctx.baseLatency || 0); return ctx.currentTime - inicio - lat; }
+  function relogio() { if (!ligado || !ctx) return null; const lat = (ctx.outputLatency || 0) + (ctx.baseLatency || 0);
+    if (elem) { const r = elem.currentTime - lat * elem.playbackRate; if (!elem.paused) elemUlt = Math.max(elemUlt, r); return elem.paused ? r : elemUlt; } // nunca anda para trás
+    return ctx.currentTime - inicio - lat; }
   // próxima batida (no relógio) >= t, contando de m em m batidas a partir da 1ª
   function proxBatida(t, m) { if (!grade) return t; const q = grade.p * (m || 1); return grade.b0 + Math.ceil((t - grade.b0 - 1e-6) / q) * q; }
   // pausa de verdade (o relógio congela junto) — usada no "Pausar" e na estátua
   function pausar(v) {
     if (!ctx || !ligado) return;
+    if (elem) { if (v && !pausada) { pausada = true; elem.pause(); } else if (!v && pausada) { pausada = false; elem.play().catch(() => {}); } return; }
     if (v && !pausada) { pausada = true; const g = master && master.gain; try { g.cancelScheduledValues(ctx.currentTime); g.setValueAtTime(g.value, ctx.currentTime); g.linearRampToValueAtTime(0, ctx.currentTime + .04); } catch (e) {} setTimeout(() => { if (pausada) ctx.suspend(); }, 60); }
     else if (!v && pausada) { pausada = false; ctx.resume().then(() => { const g = master && master.gain; try { g.cancelScheduledValues(ctx.currentTime); g.setValueAtTime(0, ctx.currentTime); g.linearRampToValueAtTime(1, ctx.currentTime + .03); } catch (e) {} }); }
   }
@@ -174,7 +208,7 @@
 
   window.addEventListener('hashchange', () => { if (!document.querySelector('.tv-palco')) parar(.2); });
   const chip = (sel, attr, k, e) => `<button class="chip${sel === k ? ' on' : ''}" ${attr}="${k}">${e.ico} ${e.n}</button>`;
-  F.musica = { ESTILOS, MUSICAS, duracao, preparar, carregar, tocar, parar, pausar, abaixa, volume, vitoria, relogio, proxBatida,
+  F.musica = { ESTILOS, MUSICAS, duracao, preparar, tocarAcelerando, velocidade, velocidadeAtual: () => elem ? elem.playbackRate : 1, carregar, tocar, parar, pausar, abaixa, volume, vitoria, relogio, proxBatida,
     tocando: () => ligado, atual: () => atualId, grade: () => grade, ehArquivo: id => !!MUSICAS[id], pausada: () => pausada,
     // botões de escolha: primeiro as músicas da Doceria, depois as do site
     chips: (sel, attr, calmos, semCores) => `<span class="mus-gr">Músicas da Doceria</span>` + Object.entries(MUSICAS).filter(([, e]) => !(semCores && e.soCores)).map(([k, e]) => chip(sel, attr, k, e)).join('')

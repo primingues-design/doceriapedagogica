@@ -13,9 +13,9 @@
   const JOGOS = {
     'tv-obstaculos': { t: 'Pista de obstáculos', ico: '1F3C3', r: 'Os obstáculos vêm chegando: pule as barreiras, abaixe embaixo das pontes e mude de lado para fugir dos blocos.', motor: 'obst', tipos: ['pula', 'abaixa', 'desvia'] },
     'tv-trem': { t: 'Pula o trem', ico: '1F682', r: 'Um trem colorido vem pelos trilhos. Pule cada vagão no ritmo!', motor: 'obst', tipos: ['trem', 'pula'] },
-    'tv-cores': { t: 'Pise na cor', ico: '1F308', r: 'Três cores aparecem. Quando ouvir o nome de uma, corra para o lado dela!', motor: 'zonas', tema: 'cores' },
+    'tv-cores': { oculto: true, t: 'Pise na cor', ico: '1F308', r: 'Três cores aparecem. Quando ouvir o nome de uma, corra para o lado dela!', motor: 'zonas', tema: 'cores' },
     'tv-lava': { t: 'O chão é lava', ico: '1F30B', r: 'O chão virou lava! Pule para a pedra que brilha antes que o tempo acabe.', motor: 'zonas', tema: 'lava' },
-    'tv-pulacor': { t: 'Pula nas cores', ico: '1F3B5', r: 'No ritmo da música, uma cor é chamada: conte junto com a batida e PULE em cima dela!', motor: 'pulacor', mus: 'jump' },
+    'tv-pulacor': { t: 'Pula nas cores', ico: '1F3B5', r: 'Uma cor acende no ritmo da música: pule em cima dela! A música vai acelerando… até onde você aguenta?', motor: 'pulacor', mus: 'jump', simples: true },
     'tv-estatua': { t: 'Dança e estátua', ico: '1F57A', r: 'Dance enquanto a música toca. Quando ela parar: ESTÁTUA!', motor: 'estatua' },
   };
   const NIVEL = { facil: ['Fácil (3 a 5 anos)', 1.35], medio: ['Médio (6 a 8 anos)', 1], rapido: ['Rápido (9 a 12 anos)', .72] };
@@ -30,13 +30,14 @@
   const al = (t, m) => G && G.sinc ? Math.ceil((t - 1e-6) / (G.sinc.p * m)) * (G.sinc.p * m) : t;
   const pulso = () => G && G.sinc && G.fase === 'jogo' ? Math.max(0, 1 - ((G.t / G.sinc.p) % 1 + 1) % 1 * 4) : 0;
 
-  F.extras = (F.extras || []).concat(Object.entries(JOGOS).map(([id, j]) => ({ id, amb: 'mov', t: j.t + ' (TV ou projetor)', r: j.r, href: '#/movimento/' + id, ico: j.ico,
+  F.extras = (F.extras || []).concat(Object.entries(JOGOS).filter(([, j]) => !j.oculto).map(([id, j]) => ({ id, amb: 'mov', t: j.t + ' (TV ou projetor)', r: j.r, href: '#/movimento/' + id, ico: j.ico,
     idade: ['3-5', '6-7', '8-9', '10-12', 'fam'], tempo: 15, part: ['so', 'irmaos', 'amigos', 'familia'], mat: ['tela'], tipo: ['mov', 'coop'], busca: 'jogo movimento tv projetor corpo pular dançar camera ' + j.t,
     materiais: ['TV, projetor ou tela grande', 'Espaço livre de uns 2 metros', 'Câmera (opcional)'], comeco: ['Espelhe a tela na TV ou ligue o projetor.', 'Afaste os móveis e fique na frente da tela.', 'Toque em "Começar em tela cheia" e mexa o corpo!'] })));
 
   /* ═════════ tela de configuração ═════════ */
   function telaConfig(id) {
     const u = U(), esc = u.esc; const J = JOGOS[id]; u.marcaUlt(id);
+    if (J.simples) return telaSimples(id);
     if (cfg._jogo !== id) { cfg._jogo = id; cfg.musica = musJogo[id] || J.mus || 'jump-new'; }
     if (J.motor === 'obst' && F.musica && F.musica.MUSICAS[cfg.musica] && F.musica.MUSICAS[cfg.musica].soCores) cfg.musica = 'jump-new';
     const chips = (k, ops) => ops.map(([v, t]) => `<button class="chip${String(cfg[k]) === String(v) ? ' on' : ''}" data-tk="${k}" data-tv="${v}">${t}</button>`).join('');
@@ -59,6 +60,35 @@
     const bo = u.$('#tvOuvir'); if (bo) bo.onclick = () => { if (F.musica.tocando()) { F.musica.parar(); bo.textContent = '▶ Ouvir um pedacinho'; } else { ouvir(); bo.textContent = '■ Parar'; } };
     u.$('#tvIr').onclick = () => { clearTimeout(F._ouvirT); if (F.musica) F.musica.parar(0); abrirPalco(id); };
   }
+  // tela enxuta: só onde aparece, nível e Jogar (a música já vem com o jogo)
+  const NIV3 = [['facil', 'Fácil', 'Pulos mais espaçados'], ['medio', 'Médio', 'O ritmo aperta'], ['rapido', 'Difícil', 'Pula-pula sem parar!']];
+  function telaSimples(id) {
+    const u = U(), esc = u.esc, J = JOGOS[id]; cfg._jogo = id; cfg.musica = J.mus;
+    if (!['facil', 'medio', 'rapido'].includes(cfg.nivel)) cfg.nivel = 'medio';
+    const bt = (k, v, html, cls) => `<button class="${cls}${String(cfg[k]) === String(v) ? ' on' : ''}" data-tk="${k}" data-tv="${v}">${html}</button>`;
+    u.app().innerHTML = `${u.topoSecao('movimento')}<div class="wrap pag"><div class="dz pc-cfg">
+      <div class="pc-hero"><div class="pc-hero-txt"><span class="pc-tag">Jogo de movimento · TV ou projetor</span><h2>${esc(J.t)}</h2><p>${esc(J.r)}</p></div>${heroPC()}</div>
+      <div class="pc-bloco"><span class="pc-n">1 · Onde vai aparecer?</span><div class="tv-vistas">${[['tv', 'Na TV', 'As cores aparecem grandes na tela, na frente da criança.'], ['chao', 'No chão, com projetor', '4 círculos de luz no chão, para pular em cima de verdade.']].map(([v, t, d]) => bt('vista', v, `${miniPC(v)}<b>${t}</b><span>${d}</span>`, 'tv-vista')).join('')}</div></div>
+      <div class="pc-bloco"><span class="pc-n">2 · Nível</span><div class="pc-niv">${NIV3.map(([v, t, d]) => bt('nivel', v, `<b>${t}</b><span>${d}</span>`, 'pc-nv')).join('')}</div></div>
+      <div class="pc-voz"><span>🗣️ Voz falando as cores:</span>${[[true, 'Ligada'], [false, 'Desligada']].map(([v, t]) => bt('voz', v, t, 'chip')).join('')}</div>
+      <button class="bt bt-p tv-ir pc-ir" id="tvIr">▶ Jogar</button>
+      <details class="pc-mais"><summary>Câmera, volume e como montar</summary>
+        <div class="fg"><span class="fg-n">Câmera (opcional)</span><div class="chips">${[[false, 'Sem câmera'], [true, 'Com câmera: o jogo confere']].map(([v, t]) => bt('cam', v, t, 'chip')).join('')}</div>
+          <p class="peq tv-priv">${cfg.cam ? '🔒 Tudo acontece neste aparelho: nenhuma imagem é gravada, guardada ou enviada. Na tela aparece só um bonequinho de palitos. Com câmera, as cores ficam em fila (esquerda, meio e direita).' : 'Sem câmera, o jogo mostra e fala a cor. Ninguém perde: vale a diversão.'}</p></div>
+        <div class="fg"><span class="fg-n">Volume da música</span><div class="chips">${VOLS.map(([v, t]) => bt('vol', v, t, 'chip')).join('')}</div></div>
+        <div class="seg"><b>Como montar</b><ul><li>Espelhe a tela na TV (cabo HDMI ou Chromecast) ou aponte o projetor para o chão.</li><li>Afaste móveis com quinas e tire tapetes que escorregam.</li><li>Um adulto por perto e água à mão: o jogo cansa!</li></ul></div>
+      </details></div></div>`;
+    u.$$('[data-tk]').forEach(b => b.onclick = () => { const k = b.dataset.tk; let v = b.dataset.tv; if (v === 'true' || v === 'false') v = v === 'true'; else if (k === 'vol') v = +v; cfg[k] = v; if (F.musica) F.musica.volume(cfg.vol); const d = u.$('.pc-mais'), ab = d && d.open; telaSimples(id); if (ab) u.$('.pc-mais').open = true; });
+    u.$('#tvIr').onclick = () => { if (F.musica) F.musica.parar(0); abrirPalco(id); };
+  }
+  const miniPC = v => v === 'tv'
+    ? '<svg viewBox="0 0 120 70"><rect x="14" y="4" width="92" height="50" rx="4" fill="#0A0B1E"/><path d="M50 54h20l6 10H44z" fill="#9CA3AF"/><line x1="14" y1="22" x2="106" y2="22" stroke="#FF3DB8" stroke-width="1.5"/><ellipse cx="34" cy="40" rx="11" ry="4.5" fill="none" stroke="#FF3DB8" stroke-width="2"/><ellipse cx="60" cy="40" rx="11" ry="4.5" fill="#2FD5FF" stroke="#fff" stroke-width="2"/><ellipse cx="86" cy="40" rx="11" ry="4.5" fill="none" stroke="#FFE53D" stroke-width="2"/></svg>'
+    : '<svg viewBox="0 0 120 70"><path d="M8 66l18-46h68l18 46z" fill="#0A0B1E"/><rect x="50" y="2" width="20" height="9" rx="3" fill="#6B7280"/><path d="M55 11l-10 12M65 11l10 12" stroke="#FDE68A" stroke-width="1.5" stroke-dasharray="2 2"/><ellipse cx="46" cy="34" rx="9" ry="5" fill="none" stroke="#FF3DB8" stroke-width="2"/><ellipse cx="74" cy="34" rx="9" ry="5" fill="#2FD5FF" stroke="#fff" stroke-width="2"/><ellipse cx="42" cy="53" rx="11" ry="6" fill="none" stroke="#3DFF8A" stroke-width="2"/><ellipse cx="78" cy="53" rx="11" ry="6" fill="none" stroke="#FFE53D" stroke-width="2"/></svg>';
+  const heroPC = () => `<svg class="pc-hero-svg" viewBox="0 0 200 120" aria-hidden="true"><defs><filter id="pcg" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="2.2"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <rect width="200" height="120" rx="14" fill="#0A0B1E"/><g stroke="#7C3AED" stroke-opacity=".5" stroke-width=".8">${[-4, -3, -2, -1, 0, 1, 2, 3, 4].map(i => `<line x1="${100 + i * 8}" y1="40" x2="${100 + i * 55}" y2="120"/>`).join('')}${[50, 64, 84, 110].map(y => `<line x1="0" y1="${y}" x2="200" y2="${y}"/>`).join('')}</g>
+    <line x1="0" y1="40" x2="200" y2="40" stroke="#FF3DB8" stroke-width="1.6" filter="url(#pcg)"/>
+    <g filter="url(#pcg)" stroke-width="3"><ellipse cx="42" cy="92" rx="26" ry="9.5" stroke="#FF3DB8" fill="#FF3DB8" fill-opacity=".2"/><ellipse cx="100" cy="92" rx="26" ry="9.5" stroke="#fff" fill="#2FD5FF" fill-opacity=".85"/><ellipse cx="158" cy="92" rx="26" ry="9.5" stroke="#FFE53D" fill="#FFE53D" fill-opacity=".2"/><ellipse cx="100" cy="92" rx="37" ry="13.5" stroke="#2FD5FF" fill="none" stroke-width="1.4"/></g>
+    <text x="100" y="27" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="18" fill="#2FD5FF" filter="url(#pcg)">AZUL!</text></svg>`;
   const miniVista = v => v === 'tv' ? `<svg viewBox="0 0 120 70"><rect x="20" y="4" width="80" height="48" rx="4" fill="#111827"/><path d="M50 52h20l6 10H44z" fill="#9CA3AF"/><path d="M60 14L36 48h48z" fill="#312E81"/><path d="M60 14L36 48M60 14l24 34" stroke="#22D3EE" stroke-width="2"/><rect x="54" y="26" width="12" height="7" fill="#F472B6"/></svg>`
     : `<svg viewBox="0 0 120 70"><path d="M10 60l20-40h60l20 40z" fill="#111827"/><path d="M40 20l-8 40M80 20l8 40" stroke="#22D3EE" stroke-width="2"/><rect x="46" y="26" width="28" height="8" fill="#FACC15"/><rect x="44" y="38" width="32" height="9" fill="#F472B6"/><rect x="50" y="2" width="20" height="10" rx="3" fill="#6B7280"/><path d="M55 12l-10 12M65 12l10 12" stroke="#FDE68A" stroke-width="1.5" stroke-dasharray="2 2"/></svg>`;
 
@@ -153,20 +183,22 @@
     G.fase = 'espera'; const e = estiloAtual(), mu = F.musica; G.sinc = null;
     if (mu && e && G.J.motor !== 'estatua') {
       const msg = G.p.querySelector('.tv-msg'); const tm = setTimeout(() => { msg.hidden = false; msg.innerHTML = '<b>Carregando a música…</b><span>Só um instante.</span>'; }, 250);
-      try { mu.volume(cfg.vol); await mu.tocar(e, MULT[cfg.nivel], null, 0, ehArq() ? cfg.vezes : 0); const g = mu.grade(); const r = mu.relogio() || 0; if (g) G.sinc = { p: g.p, T0: mu.proxBatida(Math.max(0, r) + 3.4, 4) }; }
+      if (G.J.motor === 'pulacor') try { mu.volume(cfg.vol); await mu.tocarAcelerando(G.J.mus, 2, PLANO[cfg.nivel].vel[0]); const g = mu.grade(), r = mu.relogio() || 0; G.sinc = { p: g.p, T0: mu.proxBatida(Math.max(0, r) + 3.4, 4) }; }
+      catch (err) { msg.hidden = false; msg.innerHTML = '<b>Não consegui tocar a música.</b><span>Vamos jogar sem ela.</span>'; await new Promise(ok => setTimeout(ok, 1800)); }
+      else try { mu.volume(cfg.vol); await mu.tocar(e, MULT[cfg.nivel], null, 0, ehArq() ? cfg.vezes : 0); const g = mu.grade(); const r = mu.relogio() || 0; if (g) G.sinc = { p: g.p, T0: mu.proxBatida(Math.max(0, r) + 3.4, 4) }; }
       catch (err) { msg.hidden = false; msg.innerHTML = '<b>Não consegui tocar a música.</b><span>Vamos jogar sem ela.</span>'; await new Promise(ok => setTimeout(ok, 1800)); }
       clearTimeout(tm); msg.hidden = true;
     }
     if (!G || G.fim) return; G.fase = 'prep'; G.conta = G.sinc ? 99 : 3.99; fala('Prepare-se!');
   }
-  function comeca() { const gr = F.musica && F.musica.grade(); G.fimT = G.sinc && gr && gr.vezes ? gr.fimJogo - G.sinc.T0 : (G.J.motor === 'estatua' && F.musica && F.musica.MUSICAS[estiloAtual()] ? Infinity : al(cfg.dur, 4)); if (G.J.motor !== 'estatua' && !G.sinc) musica(true); if (G.J.motor === 'estatua') { G.est = { fase: 'danca', ate: 6 + G.r() * 4, prompt: PROMPTS[0] }; musica(true); fala('Dance!'); } if (G.J.motor === 'pulacor') { G.pc = null; }
+  function comeca() { const gr = F.musica && F.musica.grade(); G.fimT = G.sinc && gr && gr.vezes ? gr.fimJogo - G.sinc.T0 : (G.J.motor === 'estatua' && F.musica && F.musica.MUSICAS[estiloAtual()] ? Infinity : al(cfg.dur, 4)); if (G.J.motor !== 'estatua' && !G.sinc) musica(true); if (G.J.motor === 'estatua') { G.est = { fase: 'danca', ate: 6 + G.r() * 4, prompt: PROMPTS[0] }; musica(true); fala('Dance!'); } if (G.J.motor === 'pulacor') { G.pc = null; if (!isFinite(G.fimT)) G.fimT = 192 * (G.sinc ? G.sinc.p : .47); }
     if (G.J.motor === 'zonas') { G.zona = { fase: 'intervalo', quando: al(.4, 2), ate: .5, alvo: 1, cores: [] }; } }
   function efeito(ok, txt) { G.total++; if (ok) G.pontos++; G.efeito = { ok, txt: txt || (ok ? 'Boa!' : 'Quase!'), t: .9 }; som(ok ? 1046 : 220, ok ? .18 : .3, ok ? 'sine' : 'square', ok ? .15 : .07); }
   function terminar() {
     G.fim = true; const gr = F.musica && F.musica.tocando() && F.musica.grade(); const natural = !!(gr && gr.vezes); if (!natural) musica(false); else F.musica.pausar(false); const pct = G.total ? G.pontos / G.total : 1; setTimeout(() => { if (natural) return; if (F.musica) F.musica.vitoria(); else { som(784, .2); setTimeout(() => som(1046, .4), 200); } }, 350);
-    fala(G.cam ? `Muito bem! Você acertou ${G.pontos} de ${G.total}.` : 'Muito bem! Agora beba água e respire fundo.');
+    fala(G.pc ? `Uau! Você deu ${G.pc.pulos} pulos!` : G.cam ? `Muito bem! Você acertou ${G.pontos} de ${G.total}.` : 'Muito bem! Agora beba água e respire fundo.');
     const msg = G.p.querySelector('.tv-msg'); msg.hidden = false;
-    msg.innerHTML = `<b>${pct >= .7 ? 'Arrasou!' : 'Muito bem!'}</b><span>${G.cam ? `Você acertou ${G.pontos} de ${G.total}.` : `Você enfrentou ${G.total} desafios!`}</span><span class="tv-pausa">Pausa ativa: beba água e respire fundo 3 vezes.</span><div class="tv-fim-b"><button class="tv-b tv-b-p" data-f="de-novo">Jogar de novo</button><button class="tv-b" data-f="sair">Sair</button></div>`;
+    msg.innerHTML = `<b>${pct >= .7 ? 'Arrasou!' : 'Muito bem!'}</b><span>${G.pc ? `Você deu <em class="pc-num">${G.pc.pulos}</em> pulos${G.cam ? ` e acertou ${G.pontos} de ${G.total} cores` : ''}!` : G.cam ? `Você acertou ${G.pontos} de ${G.total}.` : `Você enfrentou ${G.total} desafios!`}</span><span class="tv-pausa">Pausa ativa: beba água e respire fundo 3 vezes.</span><div class="tv-fim-b"><button class="tv-b tv-b-p" data-f="de-novo">Jogar de novo</button><button class="tv-b" data-f="sair">Sair</button></div>`;
     msg.querySelector('[data-f=sair]').onclick = () => G && G.sair(); msg.querySelector('[data-f=de-novo]').onclick = () => { const id = G.id; G.sair(); abrirPalco(id); };
     desligarCamera();
   }
@@ -212,26 +244,56 @@
     z.ate = z.fase === 'vai' ? z.fim - G.t : z.quando - G.t;
   }
 
-  /* ── motor 4: pula nas cores ── a cada n batidas a criança pula na cor chamada; o pouso cai em cima da batida */
+  /* ── motor 4: pula nas cores ──
+     A música começa tranquila e acelera a cada 8 compassos (sem mudar o tom). A cor certa acende; o pouso cai em cima da batida.
+     "Pulinhos": entre uma cor e outra, a criança pula no lugar, no ritmo. Cansa e diverte. */
+  const PC_CORES = [['Rosa', '#FF3DB8', 784], ['Azul', '#2FD5FF', 659], ['Verde', '#3DFF8A', 523], ['Amarelo', '#FFE53D', 880]];
+  // por fase (8 compassos cada): velocidade da música, batidas entre uma cor e outra, pulinhos no lugar (de quantas em quantas batidas; 0 = sem)
+  const PLANO = {
+    facil: { vel: [1, 1.04, 1.08, 1.12, 1.16, 1.2], n: [8, 4, 4, 4, 4, 4], pul: [0, 0, 0, 2, 2, 2] },
+    medio: { vel: [1, 1.06, 1.12, 1.18, 1.24, 1.3], n: [4, 4, 2, 4, 2, 2], pul: [0, 0, 0, 1, 0, 1] },
+    rapido: { vel: [1.04, 1.1, 1.16, 1.22, 1.28, 1.34], n: [4, 2, 2, 2, 2, 2], pul: [0, 0, 1, 0, 1, 1] },
+  };
+  // posições: em fila (TV, ou com câmera, que só enxerga esquerda/meio/direita) ou 2x2 no chão
+  function padsPC() {
+    const fila = G.vista !== 'chao' || G.cam;
+    return fila ? [-1, 0, 1].map(f => ({ f, gx: f, gy: 0 })) : [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([gx, gy]) => ({ f: null, gx, gy }));
+  }
   function atuPulacor() {
-    const p = G.sinc ? G.sinc.p : .5;
+    const p = G.sinc ? G.sinc.p : .5, PL = PLANO[cfg.nivel] || PLANO.medio, mu = F.musica;
     if (!G.pc) {
-      let n = { facil: 8, medio: 4, rapido: 2 }[cfg.nivel]; while (n * p < .8) n *= 2;
-      const cores = CORES.slice().sort(() => G.r() - .5).slice(0, 3);
-      G.pc = { n, p, cores, alvo: null, chamada: 0, pouso: Math.max(n, 4) * p, conta: 0, acabou: false, ultB: -1 };
-      chamaCor(); return;
+      const pads = padsPC(); const cores = PC_CORES.slice().sort(() => G.r() - .5); pads.forEach((d, i) => d.cor = cores[i]);
+      G.pc = { p, PL, pads, est: 0, alvo: -1, pouso: 0, n: 4, pul: 0, ultB: -1, pulos: 0, conta: 0, acabou: false, fx: [], hop: -1e9, banner: 0 };
+      chamaCor(4 * p); return;
     }
-    const pc = G.pc; const b = Math.floor((G.t + 1e-3) / p);
-    if (b !== pc.ultB) { pc.ultB = b; const falta = Math.round((pc.pouso - b * p) / p); if (falta > 0 && falta <= 3 && pc.n >= 4) som(660 + (3 - falta) * 110, .08, 'sine', .08); }
+    const pc = G.pc; const est = Math.min(PL.vel.length - 1, Math.floor(G.t / p / 32 + 1e-6));
+    if (est > pc.est) {
+      pc.est = est; if (mu) mu.velocidade(PL.vel[est]); pc.banner = performance.now(); fala('Mais rápido!'); subida();
+      const cs = pc.pads.map(d => d.cor).sort(() => G.r() - .5); pc.pads.forEach((d, i) => d.cor = cs[i]); // as cores trocam de lugar
+    }
+    const b = Math.floor((G.t + 1e-3) / p);
+    if (b !== pc.ultB) {
+      pc.ultB = b; const falta = Math.round((pc.pouso - b * p) / p), passou = pc.n - falta;
+      if (falta >= 1 && pc.pul && passou > 0 && passou % pc.pul === 0) { pc.pulos++; pc.hop = performance.now(); som(1318, .05, 'sine', .05); }
+      else if (falta >= 1 && falta <= 3 && pc.n >= 4 && !pc.pul) som(660 + (3 - falta) * 110, .07, 'sine', .07);
+    }
     if (G.t >= pc.pouso - 1e-3 && !pc.acabou) {
-      efeito(!G.cam || !S.base || S.faixa === pc.alvo, null);
-      pc.conta++; const prox = pc.pouso + pc.n * p;
+      const d = pc.pads[pc.alvo]; const ok = !G.cam || !S.base || d.f === null || S.faixa === d.f;
+      G.total++; if (ok) G.pontos++; pc.pulos++; pc.conta++; som(ok ? 1046 : 260, .12, ok ? 'triangle' : 'square', ok ? .12 : .06);
+      pc.fx.push({ t: performance.now(), i: pc.alvo, ok, txt: ok ? ['Boa!', 'Isso!', 'Uhuu!', 'Show!'][pc.conta % 4] : 'Quase!' });
+      const vel = PL.vel[pc.est]; let n = PL.n[pc.est]; while (n * p / vel < .62) n *= 2; // nunca menos de ~0,6 s para trocar de cor
+      const prox = pc.pouso + n * p;
       if (prox > G.fimT + 1e-3) { pc.acabou = true; return; }
-      if (pc.conta % 4 === 0) pc.cores = pc.cores.slice().sort(() => G.r() - .5); // troca as cores de lugar de vez em quando
-      pc.chamada = pc.pouso; pc.pouso = prox; chamaCor();
+      pc.n = n; pc.pul = PL.pul[pc.est]; if (pc.pul && pc.pul * p / vel < .3) pc.pul = 0;
+      chamaCor(prox);
     }
   }
-  function chamaCor() { const pc = G.pc; let a; do { a = Math.floor(G.r() * 3) - 1; } while (a === pc.alvo); pc.alvo = a; pc.chamada = G.t; fala(pc.cores[a + 1][0] + '!'); som(880, .1, 'triangle', .1); }
+  function chamaCor(pouso) {
+    const pc = G.pc; let a; do { a = Math.floor(G.r() * pc.pads.length); } while (a === pc.alvo); pc.alvo = a; pc.pouso = pouso;
+    const c = pc.pads[a].cor; som(c[2], .14, 'triangle', .11);
+    const real = (pouso - G.t) / (F.musica ? F.musica.velocidadeAtual() : 1); if (real >= 1.4) fala(c[0] + '!'); // no ritmo rápido não dá tempo de falar: vale a cor e o som
+  }
+  function subida() { if (!ac) return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = 'sawtooth'; o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(1400, t + .45); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.07, t + .1); g.gain.exponentialRampToValueAtTime(.0001, t + .5); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .55); }
 
   /* ── motor 3: dança e estátua ── */
   const PROMPTS = ['Dance do seu jeito!', 'Dance como um robô!', 'Pule como um canguru!', 'Gire como um pião!', 'Bata asas como um passarinho!', 'Rebole como uma gelatina!', 'Marche como um soldado!', 'Nade no ar como um peixe!'];
@@ -255,9 +317,10 @@
     // textos grandes
     cx.textAlign = 'center'; cx.textBaseline = 'middle';
     if (G.fase === 'calib') { txt('Fique de frente para a câmera', W / 2, H * .18, 6 * u, '#fff'); txt('com o corpo inteiro aparecendo, paradinho', W / 2, H * .27, 3.6 * u, '#A5B4FC'); boneco(W / 2 - 18 * u, H * .34, 36 * u, 52 * u, true); }
+    if (G.fase === 'prep' && G.J.motor === 'pulacor') fundoPC(W, H, u, 1);
     if (G.fase === 'prep' && G.conta > 0) { txt(G.J.t, W / 2, H * .3, 6 * u, '#fff'); if (G.conta > 3) txt('Prepare-se…', W / 2, H * .55, 9 * u, '#A5B4FC'); else txt(String(Math.ceil(G.conta)), W / 2, H * .55, 22 * u, NEON[Math.ceil(G.conta) % 6]); if (G.vista === 'chao' && G.J.motor === 'obst') txt('Fique na zona do jogador, embaixo', W / 2, H * .78, 3.6 * u, '#A5B4FC'); }
     if (G.efeito) { cx.globalAlpha = Math.min(1, G.efeito.t * 2); txt(G.efeito.txt, W / 2, H * .3, 10 * u, G.efeito.ok ? '#A3E635' : '#FB923C'); cx.globalAlpha = 1; }
-    if (G.fase === 'jogo') { cx.textAlign = 'left'; txt(`⭐ ${G.pontos}`, 3 * u, 6 * u, 5 * u, '#FACC15', 'left'); cx.textAlign = 'right'; txt(`${restante()} s`, W - 3 * u, 6 * u, 5 * u, '#fff', 'right'); }
+    if (G.fase === 'jogo' && G.J.motor !== 'pulacor') { cx.textAlign = 'left'; txt(`⭐ ${G.pontos}`, 3 * u, 6 * u, 5 * u, '#FACC15', 'left'); cx.textAlign = 'right'; txt(`${restante()} s`, W - 3 * u, 6 * u, 5 * u, '#fff', 'right'); }
     if (G.cam && S.lm && G.fase !== 'calib') boneco(W - 22 * u, H - 30 * u, 18 * u, 26 * u, false);
     if (G.pausa && !G.fim) { cx.fillStyle = 'rgba(5,8,22,.7)'; cx.fillRect(0, 0, W, H); txt('Pausa', W / 2, H / 2, 10 * u, '#fff'); }
   }
@@ -308,19 +371,68 @@
       if (!o.feito && o.tc - G.t < 1.6 && o.tc - G.t > 0 && !(o.tipo === 'trem' && o.i > 0)) txt(AVISO[o.tipo], W / 2, H * .1, 8 * u, o.tipo === 'desvia' ? '#F472B6' : '#FB923C'); });
     if (G.cam && S.base) { brilho('#22D3EE', 25); cx.fillStyle = '#22D3EE'; cx.beginPath(); cx.arc(xs(S.faixa), ZY + H * .085, H * .03 * (S.pulando ? 1.5 : 1), 0, 7); cx.fill(); cx.shadowBlur = 0; }
   }
+  /* ── desenho do Pula nas cores (neon) ── */
+  function fundoPC(W, H, u, vel) {
+    const cx = G.cx, pu = pulso();
+    if (G.vista === 'chao') { // projetor no chão: pontinhos de luz pulsando na batida
+      for (let y = H * .05; y < H; y += 6 * u) for (let x = (y / (6 * u)) % 2 * 3 * u; x < W; x += 6 * u) { cx.fillStyle = `rgba(178,107,255,${.12 + .25 * pu})`; cx.fillRect(x, y, .5 * u, .5 * u); }
+      return;
+    }
+    const hy = H * .32;
+    const g = cx.createRadialGradient(W / 2, hy, 0, W / 2, hy, W * .7); g.addColorStop(0, 'rgba(124,58,237,.38)'); g.addColorStop(1, 'rgba(124,58,237,0)'); cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+    cx.strokeStyle = `rgba(178,107,255,${.22 + .3 * pu})`; cx.lineWidth = 1.5 + 2 * pu;
+    for (let i = -12; i <= 12; i++) { cx.beginPath(); cx.moveTo(W / 2 + i * W * .02, hy); cx.lineTo(W / 2 + i * W * .16, H); cx.stroke(); }
+    // linhas do chão vindo na direção da criança: correm mais quando a música acelera
+    const sp = ((G.t || 0) * 1.2 * (vel || 1)) % 1;
+    for (let k = 0; k < 12; k++) { const z = (k + 1 - sp) / 12; const y = hy + (H - hy) * z * z; cx.globalAlpha = z; cx.beginPath(); cx.moveTo(0, y); cx.lineTo(W, y); cx.stroke(); }
+    cx.globalAlpha = 1; brilho('#FF3DB8', 30); cx.strokeStyle = '#FF3DB8'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(0, hy); cx.lineTo(W, hy); cx.stroke(); cx.shadowBlur = 0;
+  }
+  function geoPC(W, H, d) {
+    if (G.vista !== 'chao') { const rx = Math.min(W * .13, H * .3); return { x: W / 2 + d.gx * W * .3, y: H * .72, rx, ry: rx * .36 }; }
+    if (G.pc.pads.length === 3) { const r = Math.min(W * .13, H * .22); return { x: W / 2 + d.gx * W * .3, y: H * .6, rx: r, ry: r }; }
+    const r = Math.min(W * .12, H * .17); return { x: W / 2 + d.gx * W * .16, y: H * .6 + d.gy * H * .2, rx: r, ry: r };
+  }
   function pulacorDes(W, H, u) {
-    const cx = G.cx, pc = G.pc; if (!pc) return; const chao = G.vista === 'chao'; const pu = pulso();
-    const falta = Math.max(0, pc.pouso - G.t), bat = Math.ceil(falta / pc.p - 1e-3);
-    const L = Math.min(W / 3.6, H * (chao ? .5 : .42)), y = chao ? H * .58 : H * .62, gap = L * .12;
-    pc.cores.forEach((c, i) => { const f = i - 1; const x = W / 2 + f * (L + gap); const alvo = f === pc.alvo; const esc = alvo ? 1 + .06 * pu : .92;
-      const w = L * esc, h = L * esc * (chao ? 1 : .62); cx.globalAlpha = alvo ? 1 : .35; brilho(c[1], alvo ? 50 + 50 * pu : 8); cx.fillStyle = c[1];
-      cx.beginPath(); cx.roundRect ? cx.roundRect(x - w / 2, y - h / 2, w, h, L * .08) : cx.rect(x - w / 2, y - h / 2, w, h); cx.fill(); cx.shadowBlur = 0; cx.globalAlpha = 1;
-      if (alvo) { cx.strokeStyle = '#fff'; cx.lineWidth = 6 + 6 * pu; cx.stroke(); if (bat <= 3 && bat >= 1 && pc.n >= 4) txt(String(bat), x, y, h * .55, '#fff'); }
-      txt(c[0], x, y + h / 2 + 5 * u, 4.2 * u, alvo ? '#fff' : 'rgba(255,255,255,.5)');
-      if (G.cam && S.base && S.faixa === f) { cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(x, y - h / 2 - 3 * u, 1.8 * u, 0, 7); cx.fill(); } });
-    const a = pc.cores[pc.alvo + 1]; if (a) txt(falta < pc.p * .6 ? 'PULA!' : a[0].toUpperCase() + '!', W / 2, H * .17, 11 * u, a[1]);
-    // bolinhas das batidas até o pulo
-    const n = pc.n, feitas = n - bat; for (let i = 0; i < n; i++) { const x = W / 2 + (i - (n - 1) / 2) * 5 * u; cx.fillStyle = i < feitas ? (a ? a[1] : '#fff') : 'rgba(255,255,255,.2)'; cx.beginPath(); cx.arc(x, H * .93, (i === n - 1 ? 1.6 : 1.1) * u, 0, 7); cx.fill(); }
+    const cx = G.cx, pc = G.pc, agora = performance.now(), mu = F.musica, vel = mu ? mu.velocidadeAtual() : 1, chao = G.vista === 'chao';
+    fundoPC(W, H, u, vel); if (!pc) return;
+    const pu = pulso(), p = pc.p, falta = Math.max(0, pc.pouso - G.t), bat = Math.ceil(falta / p - 1e-3), q = Math.min(1, falta / (pc.n * p));
+    const hop = Math.max(0, 1 - (agora - pc.hop) / 260);
+    pc.pads.forEach((d, i) => {
+      const g = geoPC(W, H, d), c = d.cor[1], alvo = i === pc.alvo && !pc.acabou;
+      const k = alvo ? 1 + .05 * pu + .08 * hop : 1, rx = g.rx * k, ry = g.ry * k, y = g.y - (alvo ? hop * g.ry * .25 : 0);
+      const gr = cx.createRadialGradient(0, 0, 0, 0, 0, rx); gr.addColorStop(0, c + (alvo ? 'EE' : '2A')); gr.addColorStop(.7, c + (alvo ? '88' : '16')); gr.addColorStop(1, c + '00');
+      cx.save(); cx.translate(g.x, y); cx.scale(1, ry / rx); cx.fillStyle = gr; cx.beginPath(); cx.arc(0, 0, rx * 1.05, 0, 7); cx.fill(); cx.restore();
+      brilho(c, alvo ? 40 + 40 * pu : 14); cx.globalAlpha = alvo ? 1 : .5;
+      cx.strokeStyle = alvo ? '#fff' : c; cx.lineWidth = (alvo ? 1.4 : .9) * u; cx.beginPath(); cx.ellipse(g.x, y, rx, ry, 0, 0, 7); cx.stroke();
+      cx.strokeStyle = c; cx.lineWidth = (alvo ? .7 : .45) * u; cx.beginPath(); cx.ellipse(g.x, y, rx * .8, ry * .8, 0, 0, 7); cx.stroke(); cx.globalAlpha = 1; cx.shadowBlur = 0;
+      if (alvo) { // anel que encolhe e encaixa na cor exatamente na hora do pulo
+        const e = 1 + 1.4 * q; cx.globalAlpha = .25 + .75 * (1 - q); brilho(c, 30); cx.strokeStyle = c; cx.lineWidth = (.6 + 1.2 * (1 - q)) * u; cx.beginPath(); cx.ellipse(g.x, y, rx * e, ry * e, 0, 0, 7); cx.stroke(); cx.shadowBlur = 0; cx.globalAlpha = 1;
+        if (bat >= 1 && bat <= 3 && pc.n >= 4 && !pc.pul) txt(String(bat), g.x, y, Math.min(rx, ry * 1.8) * .9, '#fff');
+        if (hop > 0) txt('PULA!', g.x, y - ry - 4 * u, 4.5 * u, '#fff');
+      }
+      if (!chao) txt(d.cor[0], g.x, g.y + g.ry + 5 * u, 3.6 * u, alvo ? c : c + '88');
+      if (G.cam && S.base && d.f === S.faixa) { brilho('#fff', 20); cx.fillStyle = '#fff'; cx.beginPath(); cx.ellipse(g.x, g.y, g.rx * .16, g.ry * .16, 0, 0, 7); cx.fill(); cx.shadowBlur = 0; }
+    });
+    // pouso: onda de luz + faíscas
+    pc.fx = pc.fx.filter(f => agora - f.t < 800);
+    pc.fx.forEach(f => {
+      const d = pc.pads[f.i], g = geoPC(W, H, d), c = d.cor[1], a = (agora - f.t) / 800;
+      cx.globalAlpha = 1 - a; brilho(c, 30); cx.strokeStyle = c; cx.lineWidth = 1.2 * u * (1 - a); cx.beginPath(); cx.ellipse(g.x, g.y, g.rx * (1 + a * 1.2), g.ry * (1 + a * 1.2), 0, 0, 7); cx.stroke();
+      for (let j = 0; j < 22; j++) { const ang = j / 22 * 6.283 + (f.t % 7), r = a * (1.6 + (j % 3) * .35); cx.fillStyle = j % 3 ? c : '#fff'; cx.beginPath(); cx.arc(g.x + Math.cos(ang) * g.rx * r, g.y + Math.sin(ang) * g.ry * r - a * a * 10 * u * (j % 2), Math.max(.1, 1.1 - a) * u, 0, 7); cx.fill(); }
+      cx.shadowBlur = 0; txt(f.txt, g.x, g.y - g.ry - 7 * u - a * 6 * u, 5 * u, f.ok ? '#fff' : '#FF8A2B'); cx.globalAlpha = 1;
+    });
+    // a cor chamada, bem grande
+    const a = pc.pads[pc.alvo] && pc.pads[pc.alvo].cor;
+    if (a && !pc.acabou) txt(falta < p * .55 ? 'PULA!' : a[0].toUpperCase() + '!', W / 2, H * (chao ? .115 : .16), (chao ? 7.5 : 12) * u * (1 + .06 * pu), a[1]);
+    // placar: pulos (esquerda), velocidade (direita), música (embaixo)
+    txt(String(pc.pulos), 4 * u, 6.5 * u, 7 * u, '#fff', 'left'); txt('pulos', 4 * u, 12 * u, 2.6 * u, '#C4B5FD', 'left');
+    const nv = pc.PL.vel.length, CV = ['#3DFF8A', '#A3FF3D', '#FFE53D', '#FFB13D', '#FF6A3D', '#FF3DB8'];
+    for (let i = 0; i < nv; i++) { const on = i <= pc.est, x = W - 4 * u - (nv - i) * 3.2 * u, h = (2 + i * 1.1) * u; if (on) brilho(CV[i], i === pc.est ? 18 + 20 * pu : 8); cx.fillStyle = on ? CV[i] : 'rgba(255,255,255,.12)'; cx.fillRect(x, 9.5 * u - h, 2.4 * u, h); cx.shadowBlur = 0; }
+    txt(pc.est === nv - 1 ? 'VELOCIDADE MÁXIMA!' : 'velocidade', W - 4 * u, 12 * u, 2.6 * u, pc.est === nv - 1 ? '#FF3DB8' : '#C4B5FD', 'right');
+    const pr = Math.max(0, Math.min(1, G.t / G.fimT)); cx.fillStyle = 'rgba(255,255,255,.1)'; cx.fillRect(W * .25, H - 2.6 * u, W * .5, .7 * u); brilho('#2FD5FF', 12); cx.fillStyle = '#2FD5FF'; cx.fillRect(W * .25, H - 2.6 * u, W * .5 * pr, .7 * u); cx.shadowBlur = 0;
+    // "MAIS RÁPIDO!"
+    const bt = (agora - pc.banner) / 1400;
+    if (pc.banner && bt < 1) { cx.fillStyle = `rgba(255,61,184,${.35 * (1 - bt) * (1 - bt)})`; cx.fillRect(0, 0, W, H); cx.globalAlpha = bt < .8 ? 1 : (1 - bt) * 5; txt('MAIS RÁPIDO!', W / 2, H * .42, 14 * u * (.7 + .3 * Math.min(1, bt * 5)), '#FF3DB8'); cx.globalAlpha = 1; }
   }
   function zonasDes(W, H, u) {
     const cx = G.cx, z = G.zona; const lava = G.J.tema === 'lava'; const chao = G.vista === 'chao';
