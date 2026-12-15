@@ -103,23 +103,81 @@
     while (proxT < ctx.currentTime + .15) { tocaPasso(proxT, passo); passo++; proxT += sd; }
   }
 
-  function tocar(id, mult, semente) {
+  /* ── MÚSICAS DA DOCERIA (arquivos da Priscila) ──
+     Batida medida na música inteira (desvio < 25 ms) e conferida pelo bumbo (graves). t0 = 1ª batida; loopFim = fim do último bloco de 16 batidas antes do final que some.
+     A volta (loop) vai de t0 a loopFim: como o trecho tem um número inteiro de batidas, a grade de batidas continua certinha. */
+  const MUSICAS = {
+    'jump-new': { n: 'Jump', ico: '🦘', arq: 'jump-new.mp3', bpm: 126, t0: .458, loopFim: 129.982, dur: 136.08 },
+    'fase-do-bem': { n: 'Fase do Bem', ico: '🌈', arq: 'fase-do-bem.mp3', bpm: 160, t0: .086, loopFim: 126.086, dur: 129.93 },
+    'baleia': { n: 'Baleia', ico: '🐳', arq: 'baleia.mp3', bpm: 160, t0: .134, loopFim: 36.134, dur: 41.44 },
+    'jump': { n: 'Jump (curtinha)', ico: '⭐', arq: 'jump.mp3', bpm: 128, t0: .476, loopFim: 45.476, dur: 48.73, soCores: true },
+    'central-de-ferias': { n: 'Central de Férias', ico: '🏖️', arq: 'central-de-ferias.mp3', bpm: 95, t0: .318, loopFim: 212.529, dur: 217.56 },
+  };
+  const BASE = '/assets/ferias/musica/';
+  const cache = new Map(); // guarda no máximo 2 músicas decodificadas (economiza memória)
+  let saidaArq = null, fonte = null, inicio = 0, grade = null, pausada = false, vigia = null;
+  // duração (em segundos) de tocar a música n vezes: (n-1) voltas + a música inteira
+  const duracao = (id, n) => { const M = MUSICAS[id]; return M ? (n - 1) * (M.loopFim - M.t0) + M.dur : 0; };
+  function carregar(id) {
+    const M = MUSICAS[id]; if (!M || !preparar()) return Promise.reject(new Error('sem música'));
+    if (cache.has(id)) { const v = cache.get(id); cache.delete(id); cache.set(id, v); return v; }
+    const p = fetch(BASE + M.arq).then(r => { if (!r.ok) throw new Error('não baixou'); return r.arrayBuffer(); }).then(b => new Promise((ok, erro) => ctx.decodeAudioData(b, ok, erro)));
+    cache.set(id, p); p.catch(() => cache.delete(id)); while (cache.size > 2) cache.delete(cache.keys().next().value); return p;
+  }
+  function volArq() { return Math.min(1, vol / .45 * .8); }
+  function pararTudo(fade) {
+    clearInterval(vigia); ligado = false; atualId = null; grade = null; clearInterval(timer); timer = null;
+    if (pausada && ctx) { pausada = false; ctx.resume(); }
+    const f = fade == null ? .25 : fade;
+    if (master && ctx) { const g = master; try { g.gain.cancelScheduledValues(ctx.currentTime); g.gain.setValueAtTime(g.gain.value, ctx.currentTime); g.gain.linearRampToValueAtTime(0, ctx.currentTime + f + .01); } catch (e) {} setTimeout(() => { try { g.disconnect(); } catch (e) {} }, (f + .5) * 1000); }
+    if (fonte) { const s = fonte; fonte = null; try { s.stop(ctx.currentTime + f + .05); } catch (e) {} }
+  }
+  function tocar(id, mult, semente, desde, vezes) {
+    if (MUSICAS[id]) return tocarArquivo(id, desde, vezes);
     if (!ESTILOS[id] || !preparar()) return false;
-    parar(0); est = ESTILOS[id]; atualId = id; bpm = est.bpm * (mult || 1);
+    pararTudo(0); est = ESTILOS[id]; atualId = id; bpm = est.bpm * (mult || 1);
     rng = rngDe(semente == null ? (Math.random() * 1e9) >>> 0 : semente); motivos = [criaMotivo(est.ritmo), criaMotivo(est.ritmo)];
     master = ctx.createGain(); master.gain.value = 1; master.connect(saida);
-    passo = 0; proxT = ctx.currentTime + .06; ligado = true; agenda(); timer = setInterval(agenda, 25); return true;
+    passo = 0; proxT = ctx.currentTime + .06; inicio = proxT; grade = { p: 60 / bpm, b0: 0, fim: Infinity };
+    ligado = true; agenda(); timer = setInterval(agenda, 25); return Promise.resolve(true);
   }
-  function parar(fade) {
-    ligado = false; atualId = null; clearInterval(timer); timer = null;
-    if (master && ctx) { const g = master; const f = fade == null ? .25 : fade; try { g.gain.cancelScheduledValues(ctx.currentTime); g.gain.setValueAtTime(g.gain.value, ctx.currentTime); g.gain.linearRampToValueAtTime(0, ctx.currentTime + f + .01); } catch (e) {} setTimeout(() => { try { g.disconnect(); } catch (e) {} }, (f + .5) * 1000); }
+  // desde = começar de um ponto da música (para a prévia); o relógio continua sendo "posição na música"
+  async function tocarArquivo(id, desde, vezes) {
+    const M = MUSICAS[id]; const buf = await carregar(id);
+    pararTudo(0); preparar();
+    if (!saidaArq) { saidaArq = ctx.createGain(); saidaArq.connect(ctx.destination); }
+    saidaArq.gain.value = volArq();
+    master = ctx.createGain(); master.gain.value = 1; master.connect(saidaArq);
+    const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.loopStart = M.t0; s.loopEnd = Math.min(M.loopFim, buf.duration); s.connect(master);
+    const off = desde || 0; const quando = ctx.currentTime + .08; s.start(quando, off); fonte = s;
+    inicio = quando - off; atualId = id; ligado = true; const L = s.loopEnd - M.t0;
+    // fimJogo = fim do último bloco de 16 batidas da última vez (o final da música toca depois, por cima da tela final)
+    grade = { p: 60 / M.bpm, b0: M.t0, fim: s.loopEnd, vezes: vezes || 0, fimJogo: vezes ? s.loopEnd + (vezes - 1) * L : Infinity, fimMusica: vezes ? duracao(id, vezes) : Infinity };
+    clearInterval(vigia); if (vezes) { const ultimaVolta = s.loopEnd + (vezes - 2) * L; vigia = setInterval(() => { if (fonte !== s) return clearInterval(vigia); const r = relogio(); if (vezes === 1 || (r != null && r > ultimaVolta + .5)) { s.loop = false; clearInterval(vigia); } }, 100); }
+    s.onended = () => { if (fonte === s) { ligado = false; fonte = null; } };
+    return true;
+  }
+  function parar(fade) { pararTudo(fade); }
+  // relógio da música em segundos (contínuo, mesmo depois de dar a volta), descontando o atraso da saída de som
+  function relogio() { if (!ligado || !ctx) return null; const lat = (ctx.outputLatency || 0) + (ctx.baseLatency || 0); return ctx.currentTime - inicio - lat; }
+  // próxima batida (no relógio) >= t, contando de m em m batidas a partir da 1ª
+  function proxBatida(t, m) { if (!grade) return t; const q = grade.p * (m || 1); return grade.b0 + Math.ceil((t - grade.b0 - 1e-6) / q) * q; }
+  // pausa de verdade (o relógio congela junto) — usada no "Pausar" e na estátua
+  function pausar(v) {
+    if (!ctx || !ligado) return;
+    if (v && !pausada) { pausada = true; const g = master && master.gain; try { g.cancelScheduledValues(ctx.currentTime); g.setValueAtTime(g.value, ctx.currentTime); g.linearRampToValueAtTime(0, ctx.currentTime + .04); } catch (e) {} setTimeout(() => { if (pausada) ctx.suspend(); }, 60); }
+    else if (!v && pausada) { pausada = false; ctx.resume().then(() => { const g = master && master.gain; try { g.cancelScheduledValues(ctx.currentTime); g.setValueAtTime(0, ctx.currentTime); g.linearRampToValueAtTime(1, ctx.currentTime + .03); } catch (e) {} }); }
   }
   function abaixa(seg) { if (!ligado || !master) return; const g = master.gain, t = ctx.currentTime; try { g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(.35, t + .08); g.setValueAtTime(.35, t + seg); g.linearRampToValueAtTime(1, t + seg + .4); } catch (e) {} }
-  function volume(v) { vol = v; if (saida) saida.gain.value = v; }
-  function vitoria() { if (!preparar()) return; master = ctx.createGain(); master.gain.value = 1; master.connect(saida); const t = ctx.currentTime + .05; [[72, 0], [76, .12], [79, .24], [84, .36], [79, .6], [84, .72]].forEach(([n, d], k) => osc(t + d, 'square', mf(n), k === 5 ? .8 : .14, .1, 3000)); kick(t + .36); prato(t + .72); }
+  function volume(v) { vol = v; if (saida) saida.gain.value = v; if (saidaArq) saidaArq.gain.value = volArq(); }
+  function vitoria() { if (!preparar()) return; if (pausada) { pausada = false; ctx.resume(); } master = ctx.createGain(); master.gain.value = 1; master.connect(saida); const t = ctx.currentTime + .05; [[72, 0], [76, .12], [79, .24], [84, .36], [79, .6], [84, .72]].forEach(([n, d], k) => osc(t + d, 'square', mf(n), k === 5 ? .8 : .14, .1, 3000)); kick(t + .36); prato(t + .72); }
 
   window.addEventListener('hashchange', () => { if (!document.querySelector('.tv-palco')) parar(.2); });
-  F.musica = { ESTILOS, preparar, tocar, parar, abaixa, volume, vitoria, tocando: () => ligado, atual: () => atualId,
-    // botões de escolha (usados na Corrida e no Circuito)
-    chips: (sel, attr, calmos) => Object.entries(ESTILOS).filter(([, e]) => calmos || !e.calmo).map(([k, e]) => `<button class="chip${sel === k ? ' on' : ''}" ${attr}="${k}">${e.ico} ${e.n}</button>`).join('') + `<button class="chip${sel === 'sem' ? ' on' : ''}" ${attr}="sem">🔇 Sem música</button>` };
+  const chip = (sel, attr, k, e) => `<button class="chip${sel === k ? ' on' : ''}" ${attr}="${k}">${e.ico} ${e.n}</button>`;
+  F.musica = { ESTILOS, MUSICAS, duracao, preparar, carregar, tocar, parar, pausar, abaixa, volume, vitoria, relogio, proxBatida,
+    tocando: () => ligado, atual: () => atualId, grade: () => grade, ehArquivo: id => !!MUSICAS[id], pausada: () => pausada,
+    // botões de escolha: primeiro as músicas da Doceria, depois as do site
+    chips: (sel, attr, calmos, semCores) => `<span class="mus-gr">Músicas da Doceria</span>` + Object.entries(MUSICAS).filter(([, e]) => !(semCores && e.soCores)).map(([k, e]) => chip(sel, attr, k, e)).join('')
+      + `<span class="mus-gr">Músicas do site</span>` + Object.entries(ESTILOS).filter(([, e]) => calmos || !e.calmo).map(([k, e]) => chip(sel, attr, k, e)).join('')
+      + `<button class="chip${sel === 'sem' ? ' on' : ''}" ${attr}="sem">🔇 Sem música</button>` };
 })();

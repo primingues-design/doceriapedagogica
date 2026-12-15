@@ -27,30 +27,35 @@
   function iniciarCorrida() {
     const u = U(); const cv = u.$('#crCv'), cx = cv.getContext('2d'), ov = u.$('#crOv'); const W = cv.width, H = cv.height;
     const frutaImg = new Image(); frutaImg.src = F.OM('1F34E');
-    const st = { nivel: 'medio', dur: 60, musica: 'festa' }; const MU = F.musica, MULT = { facil: .92, medio: 1, rapido: 1.07 };
+    const st = { nivel: 'medio', dur: 60, musica: 'jump-new', vezes: 1 };
+    const ehArq = () => !!(MU && MU.MUSICAS[st.musica]); const fmtT = s => { s = Math.round(s); return s < 60 ? s + ' s' : Math.floor(s / 60) + ' min' + (s % 60 ? ' ' + (s % 60) + ' s' : ''); }; const MU = F.musica, MULT = { facil: .92, medio: 1, rapido: 1.07 };
     const somOn = on => { if (!MU) return; if (on && st.musica !== 'sem') MU.tocar(st.musica, MULT[st.nivel]); else MU.parar(); };
     jogo = null;
     const menu = (fim) => {
       ov.hidden = false;
       ov.innerHTML = `<div class="cr-card">${fim ? `<h3>${fim.vitoria ? 'Chegou ao fim da trilha!' : 'Fim de jogo!'}</h3><p class="cr-res"><b>${fim.m}</b> metros · <b>${fim.fr}</b> frutas · <b>${fim.ob}</b> obstáculos superados</p><p class="cr-pausa">Pausa ativa: beba um pouco de água e respire fundo 3 vezes antes de jogar de novo.</p>` : '<h3>Corrida na Ilha</h3><p>Escolha a velocidade e o tempo da corrida.</p>'}
         <div class="chips">${Object.entries(NIVEIS).map(([k, n]) => `<button class="chip${st.nivel === k ? ' on' : ''}" data-nv="${k}">${n.n}</button>`).join('')}</div>
-        <div class="chips">${[[60, '1 minuto'], [120, '2 minutos']].map(([v, t]) => `<button class="chip${st.dur === v ? ' on' : ''}" data-du="${v}">${t}</button>`).join('')}</div>
-        ${MU ? `<div class="chips cr-mus">${MU.chips(st.musica, 'data-mu')}</div>` : ''}
+        <div class="chips">${ehArq() ? [1, 2, 3].map(n => `<button class="chip${st.vezes === n ? ' on' : ''}" data-vz="${n}">${n === 1 ? 'Música 1 vez' : `Música ${n} vezes`} (${fmtT(MU.duracao(st.musica, n))})</button>`).join('') : [[60, '1 minuto'], [120, '2 minutos']].map(([v, t]) => `<button class="chip${st.dur === v ? ' on' : ''}" data-du="${v}">${t}</button>`).join('')}</div>
+        ${MU ? `<div class="chips cr-mus">${MU.chips(st.musica, 'data-mu', false, true)}</div>` : ''}
         <button class="bt bt-p" id="crIr">${fim ? 'Jogar de novo' : 'Começar a corrida'}</button></div>`;
       ov.querySelectorAll('[data-nv]').forEach(b => b.onclick = () => { st.nivel = b.dataset.nv; menu(fim); });
       ov.querySelectorAll('[data-du]').forEach(b => b.onclick = () => { st.dur = +b.dataset.du; menu(fim); });
-      ov.querySelectorAll('[data-mu]').forEach(b => b.onclick = () => { st.musica = b.dataset.mu; if (MU) { MU.preparar(); if (st.musica === 'sem') MU.parar(); else MU.tocar(st.musica, MULT[st.nivel]); clearTimeout(F._ouvirT); F._ouvirT = setTimeout(() => { if (!jogo || jogo.fim) MU.parar(); }, 6000); } menu(fim); });
+      ov.querySelectorAll('[data-vz]').forEach(b => b.onclick = () => { st.vezes = +b.dataset.vz; menu(fim); });
+      ov.querySelectorAll('[data-mu]').forEach(b => b.onclick = () => { st.musica = b.dataset.mu; if (MU) { MU.preparar(); if (st.musica === 'sem') MU.parar(); else { const M = MU.MUSICAS[st.musica]; const pr = MU.tocar(st.musica, MULT[st.nivel], null, M ? M.loopFim * .3 : 0); if (pr && pr.catch) pr.catch(() => {}); } clearTimeout(F._ouvirT); F._ouvirT = setTimeout(() => { if (!jogo || jogo.fim) MU.parar(); }, 6000); } menu(fim); });
       ov.querySelector('#crIr').onclick = comecar;
     };
-    function comecar() {
-      ov.hidden = true; clearTimeout(F._ouvirT); if (MU) MU.preparar(); somOn(true); const N = NIVEIS[st.nivel];
-      jogo = { N, t: 0, dur: st.dur, faixa: 0, x: 0, pulo: 0, abaixa: 0, vidas: 3, fr: 0, ob: 0, dist: 0, objs: [], prox: 1.2, inv: 0, flash: 0, pausa: false, fim: false, seq: 0, r: F.rngDe((Math.random() * 1e9) >>> 0) };
+    async function comecar() {
+      clearTimeout(F._ouvirT); let sinc = null;
+      if (MU && st.musica !== 'sem') { MU.preparar(); ov.innerHTML = '<div class="cr-card"><h3>Carregando a música…</h3><p>Só um instante.</p></div>';
+        try { MU.parar(0); await MU.tocar(st.musica, MULT[st.nivel], null, 0, ehArq() ? st.vezes : 0); const g = MU.grade(), r = MU.relogio() || 0; if (g) sinc = { p: g.p, T0: MU.proxBatida(Math.max(0, r) + .1, 4), fim: g.vezes ? g.fimJogo : null }; } catch (e) { sinc = null; } }
+      ov.hidden = true; const N = NIVEIS[st.nivel];
+      jogo = { N, t: 0, dur: sinc && sinc.fim ? sinc.fim - sinc.T0 : st.dur, faixa: 0, x: 0, pulo: 0, abaixa: 0, vidas: 3, fr: 0, ob: 0, dist: 0, objs: [], prox: 1.2, inv: 0, flash: 0, pausa: false, fim: false, seq: 0, sinc, r: F.rngDe((Math.random() * 1e9) >>> 0) }; if (sinc) jogo.t = (MU.relogio() || 0) - sinc.T0;
       let ant = performance.now();
       const passo = agora => { if (!jogo || !document.body.contains(cv)) { jogo = null; return; } const dt = Math.min(.05, (agora - ant) / 1000); ant = agora; if (!jogo.pausa && !jogo.fim) atualiza(dt); desenha(); if (!jogo.fim) requestAnimationFrame(passo); };
       requestAnimationFrame(passo);
     }
     // ── controles
-    const ag = k => { const j = jogo; if (!j || j.fim) return; if (k === 'esq') j.faixa = Math.max(-1, j.faixa - 1); else if (k === 'dir') j.faixa = Math.min(1, j.faixa + 1); else if (k === 'pula' && j.pulo <= 0 && j.abaixa <= 0) j.pulo = .8; else if (k === 'abaixa' && j.pulo <= 0) j.abaixa = .75; else if (k === 'pausa') { j.pausa = !j.pausa; somOn(!j.pausa); } };
+    const ag = k => { const j = jogo; if (!j || j.fim) return; if (k === 'esq') j.faixa = Math.max(-1, j.faixa - 1); else if (k === 'dir') j.faixa = Math.min(1, j.faixa + 1); else if (k === 'pula' && j.pulo <= 0 && j.abaixa <= 0) j.pulo = .8; else if (k === 'abaixa' && j.pulo <= 0) j.abaixa = .75; else if (k === 'pausa') { j.pausa = !j.pausa; if (MU && MU.tocando()) MU.pausar(j.pausa); } };
     u.$$('#crBts [data-k]').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); ag(b.dataset.k); }));
     const tecla = e => { if (!document.body.contains(cv)) return; const m = { ArrowLeft: 'esq', a: 'esq', ArrowRight: 'dir', d: 'dir', ArrowUp: 'pula', w: 'pula', ' ': 'pula', ArrowDown: 'abaixa', s: 'abaixa', p: 'pausa', Escape: 'pausa' }[e.key]; if (m && jogo) { e.preventDefault(); ag(m); } };
     document.addEventListener('keydown', tecla); u.app()._tecla = tecla;
@@ -62,14 +67,17 @@
       const j = jogo, r = j.r; let tipo = j.N.tipos[Math.floor(r() * j.N.tipos.length)];
       if (j.seq < 2 && tipo !== 'fruta') tipo = j.seq === 0 ? 'troncoT' : 'galhoT'; // as 2 primeiras ensinam pular e abaixar
       j.seq++;
-      const z = 42;
+      const vel = t => j.N.v * (1 + Math.min(.35, Math.max(0, t) / 300));
+      let z = 42;
+      if (j.sinc) { // escolhe a batida de chegada e calcula a distância exata até ela
+        const q = j.sinc.p * 2; const tc = Math.ceil((j.t + 42 / vel(j.t) - 1e-6) / q) * q; z = 0; for (let t = j.t; t < tc; t += .01) z += vel(t + .005) * Math.min(.01, tc - t); }
       if (tipo === 'fruta') { const f = Math.floor(r() * 3) - 1; for (let i = 0; i < 4; i++) j.objs.push({ tipo, faixa: f, z: z + i * 2.2 }); return; }
       if (tipo === 'troncoT' || tipo === 'galhoT') { j.objs.push({ tipo: tipo.slice(0, -1), faixa: 'todas', z }); return; }
       if (tipo === 'pedra2') { const livre = Math.floor(r() * 3) - 1; [-1, 0, 1].filter(f => f !== livre).forEach(f => j.objs.push({ tipo: 'pedra', faixa: f, z })); return; }
       j.objs.push({ tipo, faixa: Math.floor(r() * 3) - 1, z });
     }
     function atualiza(dt) {
-      const j = jogo; j.t += dt; const v = j.N.v * (1 + Math.min(.35, j.t / 300)); j.dist += v * dt;
+      const j = jogo; if (j.sinc) { const r = MU.relogio(); if (r != null) { const nt = r - j.sinc.T0; dt = Math.max(0, nt - j.t); j.t = nt; } } else j.t += dt; const v = j.N.v * (1 + Math.min(.35, j.t / 300)); j.dist += v * dt;
       j.x += (j.faixa - j.x) * Math.min(1, dt * 14); j.pulo = Math.max(0, j.pulo - dt); j.abaixa = Math.max(0, j.abaixa - dt); j.inv = Math.max(0, j.inv - dt); j.flash = Math.max(0, j.flash - dt);
       j.prox -= dt; if (j.prox <= 0 && j.t < j.dur - 2) { cria(); j.prox = j.N.gap * (0.85 + j.r() * .4); }
       const altura = j.pulo > 0 ? Math.sin((1 - j.pulo / .8) * Math.PI) : 0;
@@ -86,7 +94,7 @@
       if (j.t >= j.dur) terminar(true);
     }
     function terminar(vitoria) {
-      const j = jogo; j.fim = true; if (MU) { MU.parar(.3); if (vitoria) setTimeout(() => MU.vitoria(), 300); } const m = Math.round(j.dist); const rec = u.ler('dp_ferias_corrida', null); if (!rec || m > rec.m) u.gravar('dp_ferias_corrida', { m, em: Date.now() });
+      const j = jogo; j.fim = true; const natural = vitoria && j.sinc && j.sinc.fim && MU.tocando(); if (MU && !natural) { MU.parar(.3); if (vitoria) setTimeout(() => MU.vitoria(), 300); } else if (natural) MU.pausar(false); const m = Math.round(j.dist); const rec = u.ler('dp_ferias_corrida', null); if (!rec || m > rec.m) u.gravar('dp_ferias_corrida', { m, em: Date.now() });
       setTimeout(() => menu({ vitoria, m, fr: j.fr, ob: j.ob }), 350);
     }
     // ── desenho em perspectiva simples
@@ -196,7 +204,7 @@
   let ccfg = null, cseed = 1;
   function telaCircuito(id) {
     const u = U(), esc = u.esc; const pr = PRESETS[id] || PRESETS['mv-circuito']; u.marcaUlt(id);
-    if (!ccfg || ccfg._de !== id) { ccfg = { _de: id, idade: pr.idade, min: pr.min, en: pr.en, esp: pr.esp, musica: pr.en === 'calma' ? 'calma' : 'festa' }; cseed = (Math.random() * 1e9) >>> 0; }
+    if (!ccfg || ccfg._de !== id) { ccfg = { _de: id, idade: pr.idade, min: pr.min, en: pr.en, esp: pr.esp, musica: pr.en === 'calma' ? 'calma' : 'jump-new' }; cseed = (Math.random() * 1e9) >>> 0; }
     const seq = montaCircuito(ccfg, cseed); const totalMin = Math.round(seq.reduce((s, e) => s + e.s + 8, 0) / 60);
     const chips = (k, ops) => ops.map(([v, t]) => `<button class="chip${String(ccfg[k]) === String(v) ? ' on' : ''}" data-ck="${k}" data-cv="${v}">${t}</button>`).join('');
     const qtd = e => e.modo === 's' ? `${e.n} segundos` : `${e.n} vezes`;
@@ -217,7 +225,7 @@
   }
 
   function rodar(seq, pr, estilo) {
-    const MU = F.musica; const somEx = e => { if (!MU || !estilo || estilo === 'sem') return; const q = (e.en === 'c' || e.id === 'agua') ? 'calma' : estilo; if (MU.atual() !== q) MU.tocar(q, q === 'calma' ? 1 : (e.en === 'e' ? .95 : 1)); };
+    const MU = F.musica; const somEx = e => { if (!MU || !estilo || estilo === 'sem') return; const q = (e.en === 'c' || e.id === 'agua') ? 'calma' : estilo; if (MU.atual() !== q) { const pr = MU.tocar(q, q === 'calma' ? 1 : (e.en === 'e' ? .95 : 1)); if (pr && pr.catch) pr.catch(() => {}); } };
     const u = U(), esc = u.esc; let i = 0, rest = 0, fase = 'prep', pausa = false, voz = false, tm = null;
     const fala = t => { if (!voz || !window.speechSynthesis) return; if (MU) MU.abaixa(Math.min(3, .4 + t.length * .06)); try { speechSynthesis.cancel(); const m = new SpeechSynthesisUtterance(t); m.lang = 'pt-BR'; speechSynthesis.speak(m); } catch (e) {} };
     const m = u.$('#modal'); m.hidden = false;
@@ -228,7 +236,7 @@
         <div class="cc-rel"><b id="ccT">${rest}</b><span>${fase === 'prep' ? 'segundos para começar' : e.modo === 'v' ? `segundos · faça ${e.n} vezes` : 'segundos'}</span></div>
         ${prox ? `<p class="peq">Depois: ${esc(prox.t)}</p>` : '<p class="peq">É o último!</p>'}
         <div class="md-bts"><button class="bt" id="ccVoz">${voz ? 'Voz ligada' : 'Ler em voz alta'}</button><button class="bt" id="ccPausa">${pausa ? 'Continuar' : 'Pausar'}</button><button class="bt bt-p" id="ccPula">Próximo</button></div></div>`;
-      u.$('[data-x]', m).onclick = parar; u.$('#ccPausa', m).onclick = () => { pausa = !pausa; if (MU) { if (pausa) MU.parar(); else if (fase === 'faz') somEx(seq[i]); } tela(); };
+      u.$('[data-x]', m).onclick = parar; u.$('#ccPausa', m).onclick = () => { pausa = !pausa; if (MU) { if (MU.tocando()) MU.pausar(pausa); else if (!pausa && fase === 'faz') somEx(seq[i]); } tela(); };
       u.$('#ccPula', m).onclick = avanca; u.$('#ccVoz', m).onclick = () => { voz = !voz; tela(); if (voz) fala(e.t + '. ' + e.d); };
     };
     const inicia = () => { fase = 'prep'; rest = 5; tela(); fala(`Prepare-se: ${seq[i].t}`); };
