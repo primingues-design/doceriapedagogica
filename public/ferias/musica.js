@@ -112,6 +112,7 @@
     'baleia': { n: 'Baleia', ico: '🐳', arq: 'baleia.mp3', bpm: 160, t0: .134, loopFim: 36.134, dur: 41.44 },
     'play-all-day': { n: 'Play All Day', ico: '🚂', arq: 'play-all-day.mp3', bpm: 134, t0: .206, loopFim: 136.325, dur: 139.48, exclusiva: true },
     'floor-is-lava': { n: 'The Floor Is Lava', ico: '🌋', arq: 'floor-is-lava.mp3', bpm: 146, t0: .5955, loopFim: 158.404, dur: 164.88, exclusiva: true },
+    'dance-superstar': { n: 'Dance Like a Superstar', ico: '🕺', arq: 'dance-superstar.mp3', bpm: 136.8, t0: .0014, loopFim: 182.4576, dur: 187.2, exclusiva: true },
     'jump': { n: 'Jump (curtinha)', ico: '⭐', arq: 'jump.mp3', bpm: 128, t0: .476, loopFim: 45.476, dur: 48.73, soCores: true },
   };
   const BASE = '/assets/ferias/musica/';

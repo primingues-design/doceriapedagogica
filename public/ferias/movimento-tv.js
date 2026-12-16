@@ -16,7 +16,7 @@
     'tv-cores': { oculto: true, t: 'Pise na cor', ico: '1F308', r: 'Três cores aparecem. Quando ouvir o nome de uma, corra para o lado dela!', motor: 'zonas', tema: 'cores' },
     'tv-lava': { t: 'O chão é lava', ico: '1F30B', r: 'O chão virou lava! Pule para a pedra segura, que brilha em azul, no ritmo da música. E a lava vai esquentando…', motor: 'pulacor', tema: 'lava', mus: 'floor-is-lava', simples: true },
     'tv-pulacor': { t: 'Pula nas cores', ico: '1F3B5', r: 'Uma cor acende no ritmo da música: pule em cima dela! A música vai acelerando… até onde você aguenta?', motor: 'pulacor', mus: 'jump', simples: true },
-    'tv-estatua': { t: 'Dança e estátua', ico: '1F57A', r: 'Dance enquanto a música toca. Quando ela parar: ESTÁTUA!', motor: 'estatua' },
+    'tv-estatua': { t: 'Dança e estátua', ico: '1F57A', r: 'O dançarino neon mostra o passo: dance junto! Quando a música parar… ESTÁTUA! E cada estátua tem uma pose diferente.', motor: 'danca', mus: 'dance-superstar', simples: true },
   };
   const NIVEL = { facil: ['Fácil (3 a 5 anos)', 1.35], medio: ['Médio (6 a 8 anos)', 1], rapido: ['Rápido (9 a 12 anos)', .72] };
   const cfg = { vista: 'tv', nivel: 'medio', dur: 120, cam: false, voz: true, musica: 'jump-new', vol: .45, vezes: 1 };
@@ -64,6 +64,7 @@
   const TXS = {
     pulacor: { vezes: 2, vistas: [['tv', 'Na TV', 'As cores aparecem grandes na tela, na frente da criança.'], ['chao', 'No chão, com projetor', '4 círculos de luz no chão, para pular em cima de verdade.']], niv: ['Pulos mais espaçados', 'O ritmo aperta', 'Pula-pula sem parar!'], voz: '🗣️ Voz falando as cores:', cam: 'Com câmera, as cores ficam em fila (esquerda, meio e direita).', semcam: 'Sem câmera, o jogo mostra e fala a cor.', hero: () => heroPC(), mini: v => miniPC(v) },
     lava: { vezes: 1, vistas: [['tv', 'Na TV', 'As pedras aparecem sobre a lava, na frente da criança.'], ['chao', 'No chão, com projetor', '4 pedras no meio da lava, para pular em cima de verdade.']], niv: ['Pulos mais espaçados', 'A lava aperta', 'Pula-pula sem parar!'], voz: '🗣️ Voz chamando as pedras:', cam: 'Com câmera, as pedras ficam em fila (esquerda, meio e direita).', semcam: 'Sem câmera, a pedra segura brilha em azul e a voz avisa.', hero: () => heroLava(), mini: v => miniLava(v) },
+    danca: { vezes: 1, vistas: null, niv: ['Danças longas, estátuas curtinhas', 'Mais paradas e poses', 'Paradas surpresa e poses difíceis!'], voz: '🗣️ Voz falando os passos e as poses:', cam: 'Com câmera, o jogo confere se a criança ficou paradinha na estátua.', semcam: 'Sem câmera, a música para e a tela mostra a pose da estátua.', hero: () => heroDz(), mini: () => '' },
     corrida: { vezes: 1, vistas: [['tv', 'Na TV', 'A pista vem na direção da criança, como num videogame.'], ['chao', 'No chão, com projetor', 'A pista aparece no chão e os obstáculos chegam até os pés.']], niv: ['Obstáculos mais espaçados', 'Um atrás do outro', 'Sem tempo para respirar!'], voz: '🗣️ Voz avisando (pula, abaixa, muda de lado):', cam: 'Com câmera, o jogo confere se a criança pulou, abaixou e mudou de lado.', semcam: 'Sem câmera, o bonequinho da tela mostra o que fazer e a voz avisa.', hero: () => heroCR(), mini: v => miniCR(v) },
   };
   const NIV3 = [['facil', 'Fácil'], ['medio', 'Médio'], ['rapido', 'Difícil']];
@@ -73,8 +74,8 @@
     const bt = (k, v, html, cls) => `<button class="${cls}${String(cfg[k]) === String(v) ? ' on' : ''}" data-tk="${k}" data-tv="${v}">${html}</button>`;
     u.app().innerHTML = `${u.topoSecao('movimento')}<div class="wrap pag"><div class="dz pc-cfg">
       <div class="pc-hero"><div class="pc-hero-txt"><span class="pc-tag">Jogo de movimento · TV ou projetor</span><h2>${esc(J.t)}</h2><p>${esc(J.r)}</p></div>${X.hero()}</div>
-      <div class="pc-bloco"><span class="pc-n">1 · Onde vai aparecer?</span><div class="tv-vistas">${X.vistas.map(([v, t, d]) => bt('vista', v, `${X.mini(v)}<b>${t}</b><span>${d}</span>`, 'tv-vista')).join('')}</div></div>
-      <div class="pc-bloco"><span class="pc-n">2 · Nível</span><div class="pc-niv">${NIV3.map(([v, t], i) => bt('nivel', v, `<b>${t}</b><span>${X.niv[i]}</span>`, 'pc-nv')).join('')}</div></div>
+      ${X.vistas ? `<div class="pc-bloco"><span class="pc-n">1 · Onde vai aparecer?</span><div class="tv-vistas">${X.vistas.map(([v, t, d]) => bt('vista', v, `${X.mini(v)}<b>${t}</b><span>${d}</span>`, 'tv-vista')).join('')}</div></div>` : ''}
+      <div class="pc-bloco"><span class="pc-n">${X.vistas ? 2 : 1} · Nível</span><div class="pc-niv">${NIV3.map(([v, t], i) => bt('nivel', v, `<b>${t}</b><span>${X.niv[i]}</span>`, 'pc-nv')).join('')}</div></div>
       <div class="pc-voz"><span>${X.voz}</span>${[[true, 'Ligada'], [false, 'Desligada']].map(([v, t]) => bt('voz', v, t, 'chip')).join('')}</div>
       <button class="bt bt-p tv-ir pc-ir" id="tvIr">▶ Jogar</button>
       <details class="pc-mais"><summary>Câmera, volume e como montar</summary>
@@ -158,10 +159,10 @@
     try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) {}
     const cv = p.querySelector('canvas'), cx = cv.getContext('2d'); const msg = p.querySelector('.tv-msg');
     const ajusta = () => { const r = Math.min(2, window.devicePixelRatio || 1); cv.width = innerWidth * r; cv.height = innerHeight * r; }; ajusta(); addEventListener('resize', ajusta);
-    G = { id, J, p, cv, cx, t: 0, fase: 'prep', pontos: 0, total: 0, objs: [], prox: 2, pausa: false, fim: false, efeito: null, cam: cfg.cam, vista: J.motor === 'estatua' ? 'tv' : cfg.vista, k: NIVEL[cfg.nivel][1], r: F.rngDe((Math.random() * 1e9) >>> 0) };
+    G = { id, J, p, cv, cx, t: 0, fase: 'prep', pontos: 0, total: 0, objs: [], prox: 2, pausa: false, fim: false, efeito: null, cam: cfg.cam, vista: J.motor === 'estatua' || J.motor === 'danca' ? 'tv' : cfg.vista, k: NIVEL[cfg.nivel][1], r: F.rngDe((Math.random() * 1e9) >>> 0) };
     S.base = null; S.lm = null; S.amostras = [];
     const sair = () => { G && (G.fim = true); musica(false); desligarCamera(); removeEventListener('resize', ajusta); try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} p.remove(); G = null; };
-    p.querySelector('[data-a=sair]').onclick = sair; const pausar = v => { if (!G || G.fim) return; G.pausa = v; const b = p.querySelector('[data-a=pausa]'); if (b) b.textContent = v ? 'Continuar' : 'Pausar'; if (F.musica && F.musica.tocando()) F.musica.pausar(!(!v && (G.J.motor !== 'estatua' || (G.est && G.est.fase === 'danca')))); };
+    p.querySelector('[data-a=sair]').onclick = sair; const pausar = v => { if (!G || G.fim) return; G.pausa = v; const b = p.querySelector('[data-a=pausa]'); if (b) b.textContent = v ? 'Continuar' : 'Pausar'; if (F.musica && F.musica.tocando()) F.musica.pausar(!(!v && (G.J.motor !== 'estatua' && G.J.motor !== 'danca' || (G.est && G.est.fase === 'danca') || (G.dz && G.dz.fase === 'danca')))); };
     p.querySelector('[data-a=pausa]').onclick = () => G && pausar(!G.pausa);
     document.addEventListener('fullscreenchange', function fc() { if (!document.fullscreenElement && G && !G.fim) pausar(true); if (!G) document.removeEventListener('fullscreenchange', fc); });
     if (G.cam) {
@@ -190,7 +191,7 @@
     if (G.fase !== 'jogo') return;
     if (G.sinc) { const r = F.musica.relogio(); if (r != null) { const nt = r - G.sinc.T0; dt = Math.max(0, nt - G.t); G.t = nt; } } else G.t += dt;
     if (G.efeito) { G.efeito.t -= dt; if (G.efeito.t <= 0) G.efeito = null; }
-    ({ obst: atuObst, zonas: atuZonas, estatua: atuEstatua, pulacor: atuPulacor, corrida: atuCorrida })[G.J.motor](dt);
+    ({ obst: atuObst, zonas: atuZonas, estatua: atuEstatua, pulacor: atuPulacor, corrida: atuCorrida, danca: atuDanca })[G.J.motor](dt);
     if (G.t >= G.fimT && G.J.motor !== 'zonas' && G.J.motor !== 'pulacor' || G.J.motor === 'pulacor' && G.pc && G.pc.acabou || G.t >= G.fimT && G.zona && G.zona.fase === 'intervalo') terminar();
   }
   // começa a música junto com a contagem e marca o início do jogo numa batida forte (começo de compasso)
@@ -198,7 +199,7 @@
     G.fase = 'espera'; const e = estiloAtual(), mu = F.musica; G.sinc = null;
     if (mu && e && G.J.motor !== 'estatua') {
       const msg = G.p.querySelector('.tv-msg'); const tm = setTimeout(() => { msg.hidden = false; msg.innerHTML = '<b>Carregando a música…</b><span>Só um instante.</span>'; }, 250);
-      if (G.J.simples) try { mu.volume(cfg.vol); await mu.tocarAcelerando(G.J.mus, TXS[G.J.tema || G.J.motor].vezes, (G.J.motor === 'corrida' ? PLANO_CR : G.J.tema === 'lava' ? PLANO_LAVA : PLANO)[cfg.nivel].vel[0]); const g = mu.grade(), r = mu.relogio() || 0; G.sinc = { p: g.p, T0: mu.proxBatida(Math.max(0, r) + 3.4, 4) }; }
+      if (G.J.simples) try { mu.volume(cfg.vol); await mu.tocarAcelerando(G.J.mus, TXS[G.J.tema || G.J.motor].vezes, G.J.motor === 'danca' ? 1 : (G.J.motor === 'corrida' ? PLANO_CR : G.J.tema === 'lava' ? PLANO_LAVA : PLANO)[cfg.nivel].vel[0]); const g = mu.grade(), r = mu.relogio() || 0; G.sinc = { p: g.p, T0: mu.proxBatida(Math.max(0, r) + 3.4, 4) }; }
       catch (err) { msg.hidden = false; msg.innerHTML = '<b>Não consegui tocar a música.</b><span>Vamos jogar sem ela.</span>'; await new Promise(ok => setTimeout(ok, 1800)); }
       else try { mu.volume(cfg.vol); await mu.tocar(e, MULT[cfg.nivel], null, 0, ehArq() ? cfg.vezes : 0); const g = mu.grade(); const r = mu.relogio() || 0; if (g) G.sinc = { p: g.p, T0: mu.proxBatida(Math.max(0, r) + 3.4, 4) }; }
       catch (err) { msg.hidden = false; msg.innerHTML = '<b>Não consegui tocar a música.</b><span>Vamos jogar sem ela.</span>'; await new Promise(ok => setTimeout(ok, 1800)); }
@@ -207,14 +208,15 @@
     if (!G || G.fim) return; G.fase = 'prep'; G.conta = G.sinc ? 99 : 3.99; fala('Prepare-se!');
   }
   function comeca() { const gr = F.musica && F.musica.grade(); G.fimT = G.sinc && gr && gr.vezes ? gr.fimJogo - G.sinc.T0 : (G.J.motor === 'estatua' && F.musica && F.musica.MUSICAS[estiloAtual()] ? Infinity : al(cfg.dur, 4)); if (G.J.motor !== 'estatua' && !G.sinc) musica(true); if (G.J.motor === 'estatua') { G.est = { fase: 'danca', ate: 6 + G.r() * 4, prompt: PROMPTS[0] }; musica(true); fala('Dance!'); } if (G.J.motor === 'corrida') G.cr = null;
+    if (G.J.motor === 'danca') G.dz = null;
     if (G.J.motor === 'pulacor') { G.pc = null; if (!isFinite(G.fimT)) G.fimT = 192 * (G.sinc ? G.sinc.p : .47); }
     if (G.J.motor === 'zonas') { G.zona = { fase: 'intervalo', quando: al(.4, 2), ate: .5, alvo: 1, cores: [] }; } }
   function efeito(ok, txt) { G.total++; if (ok) G.pontos++; G.efeito = { ok, txt: txt || (ok ? 'Boa!' : 'Quase!'), t: .9 }; som(ok ? 1046 : 220, ok ? .18 : .3, ok ? 'sine' : 'square', ok ? .15 : .07); }
   function terminar() {
     G.fim = true; const gr = F.musica && F.musica.tocando() && F.musica.grade(); const natural = !!(gr && gr.vezes); if (!natural) musica(false); else F.musica.pausar(false); const pct = G.total ? G.pontos / G.total : 1; setTimeout(() => { if (natural) return; if (F.musica) F.musica.vitoria(); else { som(784, .2); setTimeout(() => som(1046, .4), 200); } }, 350);
-    fala(G.cr ? `Uau! Você pegou ${G.cr.pegou} moedas!` : G.pc && G.J.tema === 'lava' ? `Você atravessou a lava com ${G.pc.pulos} pulos!` : G.pc ? `Uau! Você deu ${G.pc.pulos} pulos!` : G.cam ? `Muito bem! Você acertou ${G.pontos} de ${G.total}.` : 'Muito bem! Agora beba água e respire fundo.');
+    fala(G.dz ? `Você fez ${G.pontos} estátuas! Que dançarino!` : G.cr ? `Uau! Você pegou ${G.cr.pegou} moedas!` : G.pc && G.J.tema === 'lava' ? `Você atravessou a lava com ${G.pc.pulos} pulos!` : G.pc ? `Uau! Você deu ${G.pc.pulos} pulos!` : G.cam ? `Muito bem! Você acertou ${G.pontos} de ${G.total}.` : 'Muito bem! Agora beba água e respire fundo.');
     const msg = G.p.querySelector('.tv-msg'); msg.hidden = false;
-    msg.innerHTML = `<b>${pct >= .7 ? 'Arrasou!' : 'Muito bem!'}</b><span>${G.cr ? `Você pulou ${G.cr.pulou} cavaletes${G.cr.abaixou ? `, abaixou em ${G.cr.abaixou} arcos` : ''}, fugiu de ${G.cr.fugiu} trens e pegou <em class="pc-num">${G.cr.pegou}</em> moedas!` : G.pc && G.J.tema === 'lava' ? `Você atravessou a lava com <em class="pc-num">${G.pc.pulos}</em> pulos!` : G.pc ? `Você deu <em class="pc-num">${G.pc.pulos}</em> pulos${G.cam ? ` e acertou ${G.pontos} de ${G.total} cores` : ''}!` : G.cam ? `Você acertou ${G.pontos} de ${G.total}.` : `Você enfrentou ${G.total} desafios!`}</span><span class="tv-pausa">Pausa ativa: beba água e respire fundo 3 vezes.</span><div class="tv-fim-b"><button class="tv-b tv-b-p" data-f="de-novo">Jogar de novo</button><button class="tv-b" data-f="sair">Sair</button></div>`;
+    msg.innerHTML = `<b>${pct >= .7 ? 'Arrasou!' : 'Muito bem!'}</b><span>${G.dz ? (G.cam ? `Você fez <em class="pc-num">${G.pontos}</em> de ${G.total} estátuas perfeitas!` : `Você dançou muito e fez <em class="pc-num">${G.pontos}</em> estátuas!`) : G.cr ? `Você pulou ${G.cr.pulou} cavaletes${G.cr.abaixou ? `, abaixou em ${G.cr.abaixou} arcos` : ''}, fugiu de ${G.cr.fugiu} trens e pegou <em class="pc-num">${G.cr.pegou}</em> moedas!` : G.pc && G.J.tema === 'lava' ? `Você atravessou a lava com <em class="pc-num">${G.pc.pulos}</em> pulos!` : G.pc ? `Você deu <em class="pc-num">${G.pc.pulos}</em> pulos${G.cam ? ` e acertou ${G.pontos} de ${G.total} cores` : ''}!` : G.cam ? `Você acertou ${G.pontos} de ${G.total}.` : `Você enfrentou ${G.total} desafios!`}</span><span class="tv-pausa">Pausa ativa: beba água e respire fundo 3 vezes.</span><div class="tv-fim-b"><button class="tv-b tv-b-p" data-f="de-novo">Jogar de novo</button><button class="tv-b" data-f="sair">Sair</button></div>`;
     msg.querySelector('[data-f=sair]').onclick = () => G && G.sair(); msg.querySelector('[data-f=de-novo]').onclick = () => { const id = G.id; G.sair(); abrirPalco(id); };
     desligarCamera();
   }
@@ -580,6 +582,112 @@
     <g filter="url(#lvf)"><ellipse cx="100" cy="84" rx="24" ry="8" fill="#2B1E1A"/><ellipse cx="100" cy="78" rx="24" ry="8" fill="#9FE8FF" stroke="#fff" stroke-width="1.5"/></g><circle cx="70" cy="96" r="2.5" fill="#FFD45A"/><circle cx="130" cy="66" r="2" fill="#FFD45A"/>
     <text x="100" y="40" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="16" fill="#9FE8FF" filter="url(#lvf)">MEIO!</text></svg>`;
 
+  /* ── motor 6: dança e estátua (pista de dança neon) ──
+     O dançarino neon mostra o passo; quando a música para (sempre no começo de um compasso), é ESTÁTUA com uma pose. */
+  const PASSOS = [['Dance do seu jeito!', 'livre'], ['Dance como um robô!', 'robo'], ['Pule como um canguru!', 'pulo'], ['Gire como um pião!', 'gira'], ['Bata as asas como um passarinho!', 'asas'], ['Marche como um soldado!', 'marcha'], ['Braços pra cima e mexe o corpo!', 'cima'], ['Dance como uma estrela do rock!', 'rock']];
+  const POSES = [['Estátua!', 'normal'], ['Estátua de braços pra cima!', 'cima'], ['Estátua num pé só!', 'pe'], ['Estátua de super-herói!', 'heroi'], ['Estátua de bailarina!', 'bailarina'], ['Estátua agachadinho!', 'agacha']];
+  const PLANO_DZ = { facil: { danca: [7, 11], est: [2, 3], poses: 2 }, medio: { danca: [5, 8], est: [2.5, 3.5], poses: 4 }, rapido: { danca: [3, 6], est: [2.5, 4], poses: 6 } }; // segundos; a música inteira tem 3 min
+  const sorteia = ([a, b]) => a + G.r() * (b - a);
+  function atuDanca() {
+    const mu = F.musica, PL = PLANO_DZ[cfg.nivel] || PLANO_DZ.medio, agora = performance.now() / 1000;
+    if (!G.dz) { G.dz = { fase: 'danca', clk: 0, ult: agora, passo: PASSOS[0], pose: null, troca: 0, maxMov: 0, fx: null }; G.dz.ate = sorteia(PL.danca); fala('Dance!'); return; }
+    const d = G.dz; d.clk += Math.min(.05, agora - d.ult); d.ult = agora; // relógio de verdade (não conta o tempo em pausa)
+    const r = mu && mu.tocando() && !mu.pausada() ? mu.relogio() : null, gr = mu && mu.grade();
+    if (d.fase === 'danca' && r != null && gr && r >= gr.fimJogo - .05) return terminar();
+    if (d.fase === 'estatua' && d.clk - d.troca > .6 && G.cam && S.lm) d.maxMov = Math.max(d.maxMov, S.mov);
+    if (d.clk < d.ate) return;
+    if (d.fase === 'danca') {
+      if (r != null && !d.esperou) { const w = mu.proxBatida(r, 4) - r; if (w > .05) { d.ate = d.clk + w; d.esperou = true; return; } } // para no começo do compasso
+      d.esperou = false; d.fase = 'estatua'; d.troca = d.clk; d.maxMov = 0; d.pose = POSES[Math.floor(G.r() * PL.poses)]; d.dur = sorteia(PL.est); d.ate = d.clk + d.dur;
+      if (mu && mu.tocando()) mu.pausar(true); fala(d.pose[0]); som(196, .3, 'square', .08); som(147, .4, 'sine', .1);
+    } else {
+      const ok = !G.cam || !S.lm || d.maxMov < .006; G.total++; if (ok) G.pontos++; d.fx = { t: d.clk, ok };
+      d.fase = 'danca'; d.troca = d.clk; let np; do { np = PASSOS[Math.floor(G.r() * PASSOS.length)]; } while (np === d.passo); d.passo = np; d.ate = d.clk + sorteia(PL.danca);
+      if (mu && mu.tocando()) mu.pausar(false); fala(d.passo[0]); som(ok ? 1046 : 260, .15, 'triangle', .1);
+    }
+  }
+  // bonequinho neon: ângulos em radianos (0 = para baixo, +π/2 = para a direita da tela, π = para cima)
+  function figura(x, y, h, P, cor, brilhoF) {
+    const cx = G.cx, v = (a, l) => [Math.sin(a) * l, Math.cos(a) * l];
+    const qd = [x + (P.dx || 0) * h, y - h * .47 + (P.dy || 0) * h], pc = [qd[0] + (P.tronco || 0) * h * .1, qd[1] - h * .33];
+    cx.save(); if (P.sx) { cx.translate(x, 0); cx.scale(P.sx, 1); cx.translate(-x, 0); }
+    brilho(cor, brilhoF); cx.strokeStyle = cor; cx.fillStyle = cor; cx.lineWidth = h * .05; cx.lineCap = 'round'; cx.lineJoin = 'round';
+    const membro = (o, a1, a2, l1, l2) => { const j = v(a1, l1), m = [o[0] + j[0], o[1] + j[1]], k = v(a2, l2); cx.beginPath(); cx.moveTo(o[0], o[1]); cx.lineTo(m[0], m[1]); cx.lineTo(m[0] + k[0], m[1] + k[1]); cx.stroke(); };
+    cx.beginPath(); cx.moveTo(qd[0], qd[1]); cx.lineTo(pc[0], pc[1]); cx.stroke();
+    cx.beginPath(); cx.arc(pc[0] + (P.cab || 0) * h * .05, pc[1] - h * .1, h * .075, 0, 7); cx.fill();
+    membro(pc, P.bE[0], P.bE[1], h * .16, h * .15); membro(pc, P.bD[0], P.bD[1], h * .16, h * .15);
+    membro(qd, P.pE[0], P.pE[1], h * .23, h * .23); membro(qd, P.pD[0], P.pD[1], h * .23, h * .23);
+    cx.restore(); cx.shadowBlur = 0;
+  }
+  function posePasso(tipo, b) {
+    const s = Math.sin(b * Math.PI), a = Math.abs(s), deg = s > 0 ? 1 : -1;
+    switch (tipo) {
+      case 'robo': return { bE: [-1.57, deg > 0 ? -3.14 : 0], bD: [1.57, deg > 0 ? 0 : 3.14], pE: [-.12, -.05], pD: [.12, .05], cab: deg * .4 };
+      case 'pulo': return { dy: -a * .14, bE: [-2.6, -2.9], bD: [2.6, 2.9], pE: [-.25 - a * .3, .2], pD: [.25 + a * .3, -.2] };
+      case 'gira': return { sx: Math.cos(b * Math.PI / 2) || .01, bE: [-1.57, -1.57], bD: [1.57, 1.57], pE: [-.15, -.15], pD: [.15, .15] };
+      case 'asas': return { dy: -a * .03, bE: [-1.1 - a * 1.1, -1.3 - a * 1.1], bD: [1.1 + a * 1.1, 1.3 + a * 1.1], pE: [-.12, -.12], pD: [.12, .12] };
+      case 'marcha': return { dy: -a * .02, bE: [-.3 * deg, -.3 * deg + .6], bD: [.3 * deg, .3 * deg - .6], pE: deg > 0 ? [-1.3, .1] : [-.08, -.05], pD: deg < 0 ? [1.3, -.1] : [.08, .05] };
+      case 'cima': return { dx: s * .03, tronco: s * .5, bE: [-2.8 + s * .3, -3 + s * .3], bD: [2.8 + s * .3, 3 + s * .3], pE: [-.2, -.15], pD: [.2, .15] };
+      case 'rock': return { cab: deg * .6, tronco: .3, bE: [-2.9, -2.9 - a * .3], bD: [.7, -1.3 + a * .4], pE: [-.4, -.3], pD: [.4, .3] };
+      default: return { dx: s * .04, tronco: s * .4, bE: [-2.3 + s * .5, -2.7 + s * .5], bD: [2.3 + s * .5, 2.7 + s * .5], pE: [-.18 + s * .1, -.1], pD: [.18 + s * .1, .1] };
+    }
+  }
+  const POSE_EST = {
+    normal: { bE: [-1.2, -1.4], bD: [1.2, 1.4], pE: [-.15, -.1], pD: [.15, .1] },
+    cima: { bE: [-2.95, -3.05], bD: [2.95, 3.05], pE: [-.12, -.08], pD: [.12, .08] },
+    pe: { bE: [-1.57, -1.57], bD: [1.57, 1.57], pE: [-.05, 0], pD: [1.1, -.3] },
+    heroi: { bE: [-.9, .9], bD: [2.95, 3.05], pE: [-.35, -.25], pD: [.35, .25] },
+    bailarina: { bE: [-2.4, 2.6], bD: [2.4, -2.6], pE: [-.05, 0], pD: [.45, .45] },
+    agacha: { dy: .18, bE: [-.7, .6], bD: [.7, -.6], pE: [-1.2, .3], pD: [1.2, -.3] },
+  };
+  function dancaDes(W, H, u) {
+    const cx = G.cx, d = G.dz, est = d && d.fase === 'estatua', pu = est ? 0 : pulso(), tReal = performance.now() / 1000;
+    const tf = est ? (d.tFrz || (d.tFrz = tReal)) : (d && (d.tFrz = 0), tReal); // na estátua, tudo congela
+    const g = cx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, est ? '#061430' : '#13052E'); g.addColorStop(1, est ? '#0C2747' : '#2B0B45'); cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+    // holofotes
+    for (let i = 0; i < 4; i++) { const x0 = W * (.14 + i * .24), ang = Math.sin(tf * .8 + i * 1.7) * .45, c = est ? '#BFF3FF' : NEON[i]; const L = H * 1.1, w = W * .07;
+      const x1 = x0 + Math.sin(ang) * L, y1 = Math.cos(ang) * L; const gr = cx.createLinearGradient(x0, 0, x1, y1); gr.addColorStop(0, c + '55'); gr.addColorStop(1, c + '00'); cx.fillStyle = gr;
+      cx.beginPath(); cx.moveTo(x0, 0); cx.lineTo(x1 - w * Math.cos(ang), y1 + w * Math.sin(ang)); cx.lineTo(x1 + w * Math.cos(ang), y1 - w * Math.sin(ang)); cx.fill(); }
+    // globo espelhado
+    const gx = W * .84, gy = H * .13, gR = Math.min(W, H) * .06; cx.strokeStyle = 'rgba(255,255,255,.4)'; cx.lineWidth = .3 * u; cx.beginPath(); cx.moveTo(gx, 0); cx.lineTo(gx, gy - gR); cx.stroke();
+    cx.save(); cx.beginPath(); cx.arc(gx, gy, gR, 0, 7); cx.clip(); cx.fillStyle = '#5B6475'; cx.fillRect(gx - gR, gy - gR, gR * 2, gR * 2);
+    const q = gR / 4; for (let yy = -4; yy < 4; yy++) for (let xx = -5; xx < 5; xx++) { const k = (xx * 7 + yy * 13 + Math.floor(tf * 4)) % 5; cx.fillStyle = k === 0 ? '#fff' : k === 1 ? (est ? '#BFF3FF' : NEON[(xx + yy + 12) % 6]) : `rgba(200,210,230,${.3 + ((xx * yy) % 3) * .15})`; cx.fillRect(gx + xx * q + ((tf * q * 2) % q), gy + yy * q, q * .85, q * .85); }
+    cx.restore(); for (let i = 0; i < 8; i++) { const a = tf * .6 + i * .8, r = gR * (1.6 + (i % 3) * .5); cx.fillStyle = `rgba(255,255,255,${.4 + .4 * Math.sin(tf * 5 + i)})`; cx.beginPath(); cx.arc(gx + Math.cos(a) * r * 2.2, gy + Math.sin(a) * r * .7 + gR, .35 * u, 0, 7); cx.fill(); }
+    // pista de dança em perspectiva (quadrados acendendo na batida)
+    const y0 = H * .6, rows = 5, cols = 9, bIdx = G.sinc && !est ? Math.floor(G.t / G.sinc.p) : 0;
+    for (let rI = 0; rI < rows; rI++) { const ya = y0 + (H - y0) * Math.pow(rI / rows, 1.3), yb = y0 + (H - y0) * Math.pow((rI + 1) / rows, 1.3), wa = W * (.55 + rI / rows * .45), wb = W * (.55 + (rI + 1) / rows * .45);
+      for (let c = 0; c < cols; c++) { const xa = W / 2 - wa / 2 + wa * c / cols, xa2 = W / 2 - wa / 2 + wa * (c + 1) / cols, xb = W / 2 - wb / 2 + wb * c / cols, xb2 = W / 2 - wb / 2 + wb * (c + 1) / cols;
+        const lit = !est && ((c * 7 + rI * 5 + bIdx * 3) % 4 === 0), cor = est ? 'rgba(191,243,255,.10)' : lit ? NEON[(c + rI + bIdx) % 6] + 'AA' : 'rgba(255,255,255,.05)';
+        cx.fillStyle = cor; cx.beginPath(); cx.moveTo(xa + 1, ya + 1); cx.lineTo(xa2 - 1, ya + 1); cx.lineTo(xb2 - 1, yb - 1); cx.lineTo(xb + 1, yb - 1); cx.fill(); } }
+    if (!d) return;
+    // dançarino
+    const hF = Math.min(H * .5, W * .4), bt = G.sinc ? G.t / G.sinc.p : tReal * 2;
+    const P = est ? POSE_EST[d.pose[1]] : posePasso(d.passo[1], bt);
+    figura(W / 2, H * .93, hF, P, est ? '#BFF3FF' : (Math.floor(bt) % 2 ? '#FF3DB8' : '#2FD5FF'), est ? 25 : 30 + 30 * pu);
+    if (est) { // gelo: borda congelada, flocos e tempo da estátua
+      const vg = cx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, Math.max(W, H) * .7); vg.addColorStop(0, 'rgba(191,243,255,0)'); vg.addColorStop(1, 'rgba(191,243,255,.45)'); cx.fillStyle = vg; cx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 24; i++) { const x = ((i * .37) % 1) * W, y = ((i * .61) % 1) * H; cx.strokeStyle = 'rgba(255,255,255,.55)'; cx.lineWidth = .25 * u; const r = (.8 + i % 3 * .5) * u; for (let k = 0; k < 3; k++) { const a = k * Math.PI / 3; cx.beginPath(); cx.moveTo(x - Math.cos(a) * r, y - Math.sin(a) * r); cx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); cx.stroke(); } }
+      const sb = cx.createLinearGradient(0, 0, 0, H * .3); sb.addColorStop(0, 'rgba(4,14,34,.8)'); sb.addColorStop(1, 'rgba(4,14,34,0)'); cx.fillStyle = sb; cx.fillRect(0, 0, W, H * .3);
+      txt('ESTÁTUA!', W / 2, H * .13, 13 * u, '#BFF3FF'); if (d.pose[1] !== 'normal') txt(d.pose[0].replace('Estátua ', '').replace('!', ''), W / 2, H * .24, 5 * u, '#fff');
+      const pct = Math.max(0, (d.ate - d.clk) / d.dur); cx.fillStyle = 'rgba(255,255,255,.15)'; cx.fillRect(W * .3, H * .3, W * .4, 1 * u); cx.fillStyle = '#BFF3FF'; cx.fillRect(W * .3, H * .3, W * .4 * pct, 1 * u);
+    } else {
+      const sb = cx.createLinearGradient(0, 0, 0, H * .3); sb.addColorStop(0, 'rgba(19,5,46,.75)'); sb.addColorStop(1, 'rgba(19,5,46,0)'); cx.fillStyle = sb; cx.fillRect(0, 0, W, H * .3);
+      const nv = d.clk - d.troca < .5 ? 1 + (.5 - (d.clk - d.troca)) : 1; txt(d.passo[0], W / 2, H * .17, 6.5 * u * nv * (1 + .05 * pu), '#FFE53D');
+      [-1, 1].forEach(sd => txt('♪', W / 2 + sd * W * .36, H * .45 - pu * 3 * u, 7 * u, sd > 0 ? '#2FD5FF' : '#FF3DB8'));
+    }
+    if (d.fx && d.clk - d.fx.t < 1.2 && !est) { const a = (d.clk - d.fx.t) / 1.2; cx.globalAlpha = 1 - a; txt(d.fx.ok ? 'Que estátua!' : 'Mexeu!', W / 2, H * .45 - a * 5 * u, 8 * u, d.fx.ok ? '#3DFF8A' : '#FF8A2B'); cx.globalAlpha = 1; }
+    txt(`⭐ ${G.pontos}`, 4 * u, 6.5 * u, 6 * u, '#FFE53D', 'left'); txt('estátuas', 4 * u, 12 * u, 2.6 * u, '#D8CCFF', 'left');
+    const gr = F.musica && F.musica.grade(), r = F.musica && F.musica.relogio(); const pr = gr && r != null && G.sinc ? Math.max(0, Math.min(1, (r - G.sinc.T0) / (gr.fimJogo - G.sinc.T0))) : 0;
+    cx.fillStyle = 'rgba(255,255,255,.1)'; cx.fillRect(W * .25, H - 2.6 * u, W * .5, .7 * u); cx.fillStyle = est ? '#BFF3FF' : '#FF3DB8'; cx.fillRect(W * .25, H - 2.6 * u, W * .5 * pr, .7 * u);
+  }
+  const heroDz = () => `<svg class="pc-hero-svg" viewBox="0 0 200 120" aria-hidden="true"><defs><filter id="dzg" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <rect width="200" height="120" rx="14" fill="#13052E"/><path d="M40 0l-20 120h30zM160 0l20 120h-30z" fill="#FF3DB8" opacity=".15"/><path d="M100 0l-14 120h28z" fill="#2FD5FF" opacity=".12"/>
+    <line x1="100" y1="0" x2="100" y2="8" stroke="#fff" stroke-opacity=".4"/><circle cx="100" cy="15" r="8" fill="#5B6475"/><rect x="95" y="10" width="3" height="3" fill="#fff"/><rect x="101" y="15" width="3" height="3" fill="#2FD5FF"/><rect x="96" y="17" width="3" height="3" fill="#FF3DB8"/>
+    ${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<rect x="${22 + i * 20}" y="96" width="18" height="10" fill="${['#FF3DB8', '#2FD5FF', '#FFE53D', '#3DFF8A'][i % 4]}" opacity="${i % 3 ? .25 : .7}"/>`).join('')}
+    <g filter="url(#dzg)" stroke="#2FD5FF" stroke-width="3.5" stroke-linecap="round" fill="none"><circle cx="68" cy="40" r="5" fill="#2FD5FF"/><path d="M68 47v22M68 52l-12-12M68 52l13-11M68 69l-9 20M68 69l10 19"/></g>
+    <g filter="url(#dzg)" stroke="#BFF3FF" stroke-width="3.5" stroke-linecap="round" fill="none"><circle cx="135" cy="40" r="5" fill="#BFF3FF"/><path d="M135 47v22M135 52l-15 0M135 52l15 0M135 69l-2 20M135 69l13 -6"/></g>
+    <text x="135" y="30" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="11" fill="#BFF3FF" filter="url(#dzg)">ESTÁTUA!</text><text x="68" y="30" text-anchor="middle" font-size="12" fill="#FFE53D">♪ ♫</text></svg>`;
+
   /* ── motor 3: dança e estátua ── */
   const PROMPTS = ['Dance do seu jeito!', 'Dance como um robô!', 'Pule como um canguru!', 'Gire como um pião!', 'Bata asas como um passarinho!', 'Rebole como uma gelatina!', 'Marche como um soldado!', 'Nade no ar como um peixe!'];
   function atuEstatua(dt) {
@@ -598,12 +706,13 @@
   function desenha() {
     const { cx, cv } = G; const W = cv.width, H = cv.height, u = Math.min(W, H) / 100;
     const g = cx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#050816'); g.addColorStop(1, '#111A3A'); cx.fillStyle = g; cx.fillRect(0, 0, W, H);
-    if (G.fase === 'jogo' || G.fim) ({ obst: G.vista === 'chao' ? obstChao : obstTV, zonas: zonasDes, estatua: estatuaDes, pulacor: G.J.tema === 'lava' ? lavaDes : pulacorDes, corrida: corridaDes })[G.J.motor](W, H, u);
+    if (G.fase === 'jogo' || G.fim) ({ obst: G.vista === 'chao' ? obstChao : obstTV, zonas: zonasDes, estatua: estatuaDes, pulacor: G.J.tema === 'lava' ? lavaDes : pulacorDes, corrida: corridaDes, danca: dancaDes })[G.J.motor](W, H, u);
     // textos grandes
     cx.textAlign = 'center'; cx.textBaseline = 'middle';
     if (G.fase === 'calib') { txt('Fique de frente para a câmera', W / 2, H * .18, 6 * u, '#fff'); txt('com o corpo inteiro aparecendo, paradinho', W / 2, H * .27, 3.6 * u, '#A5B4FC'); boneco(W / 2 - 18 * u, H * .34, 36 * u, 52 * u, true); }
     if (G.fase === 'prep' && G.J.motor === 'pulacor') G.J.tema === 'lava' ? lavaFundo(W, H, u, 0) : fundoPC(W, H, u, 1);
     if (G.fase === 'prep' && G.J.motor === 'corrida') fundoCorrida(W, H, u);
+    if (G.fase === 'prep' && G.J.motor === 'danca') dancaDes(W, H, u);
     if (G.fase === 'prep' && G.conta > 0) { txt(G.J.t, W / 2, H * .3, 6 * u, '#fff'); if (G.conta > 3) txt('Prepare-se…', W / 2, H * .55, 9 * u, '#A5B4FC'); else txt(String(Math.ceil(G.conta)), W / 2, H * .55, 22 * u, NEON[Math.ceil(G.conta) % 6]); if (G.vista === 'chao' && G.J.motor === 'obst') txt('Fique na zona do jogador, embaixo', W / 2, H * .78, 3.6 * u, '#A5B4FC'); }
     if (G.efeito) { cx.globalAlpha = Math.min(1, G.efeito.t * 2); txt(G.efeito.txt, W / 2, H * .3, 10 * u, G.efeito.ok ? '#A3E635' : '#FB923C'); cx.globalAlpha = 1; }
     if (G.fase === 'jogo' && !G.J.simples) { cx.textAlign = 'left'; txt(`⭐ ${G.pontos}`, 3 * u, 6 * u, 5 * u, '#FACC15', 'left'); cx.textAlign = 'right'; txt(`${restante()} s`, W - 3 * u, 6 * u, 5 * u, '#fff', 'right'); }
