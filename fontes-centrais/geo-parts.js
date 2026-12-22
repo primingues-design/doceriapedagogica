@@ -179,8 +179,11 @@ let MAPA_SVG='';
 fetch('/assets/geografia/brasil-contorno-estados.svg').then(r=>r.text()).then(t=>{
   MAPA_SVG=t.replace(/<\\?xml[^>]*>/,'').replace(/<style>[\\s\\S]*?<\\/style>/,'').replace('<svg ','<svg class="mapa-br" fill="#ffffff" stroke="#333333" stroke-width="420" stroke-linejoin="round" ');
   if(['mapa','casa'].includes(st.g))render()}).catch(()=>{});
+// número em cima de cada estado pintado: a folha funciona também em preto e branco
+const CENTRO={"Acre":[22398,72400],"Alagoas":[182702,73857],"Amapá":[110086,20342],"Amazonas":[49938,47681],"Bahia":[158554,88305],"Ceará":[168519,52252],"Distrito Federal":[129775,104451],"Espírito Santo":[163533,122977],"Goiás":[121130,105728],"Maranhão":[141704,52095],"Mato Grosso":[91346,90623],"Mato Grosso do Sul":[96399,126650],"Minas Gerais":[144576,117514],"Pará":[104827,46803],"Paraná":[111693,147691],"Paraíba":[181709,62164],"Pernambuco":[176197,68047],"Piauí":[152647,63468],"Rio de Janeiro":[154133,135753],"Rio Grande do Norte":[182466,55907],"Rio Grande do Sul":[103979,172841],"Rondônia":[58519,80674],"Roraima":[65362,17215],"Santa Catarina":[117030,160430],"São Paulo":[125343,136105],"Sergipe":[178815,79079],"Tocantins":[127258,76956]};
 function mapaBR(cores){if(!MAPA_SVG)return '<p style="text-align:center;color:#999">Carregando o mapa…</p>';
-  let s=MAPA_SVG;for(const[nome,cor]of Object.entries(cores))s=s.replace('id="'+nome+'"','id="'+nome+'" style="fill:'+cor+'"');return s}
+  let s=MAPA_SVG;for(const[nome,cor]of Object.entries(cores))s=s.replace('id="'+nome+'"','id="'+nome+'" style="fill:'+cor+'"');
+  return s.replace('</svg>',Object.keys(cores).map((n,i)=>{const p=CENTRO[n];return p?'<g><circle cx="'+p[0]+'" cy="'+p[1]+'" r="4000" fill="#fff"/><text x="'+p[0]+'" y="'+(p[1]+2100)+'" text-anchor="middle" font-family="Andika,Arial,sans-serif" font-size="6000" font-weight="700" fill="#222" stroke="none">'+(i+1)+'</text></g>':''}).join('')+'</svg>')}
 
 const GER={
   capitais:{i:'🏙️',n:'Estados e capitais',d:'ligue o estado à capital',c:'#2E7D4F',reg:true,
@@ -232,7 +235,7 @@ const GER={
     gerar(){const n=st.qtd;const nat=emb(PAISAGENS.filter(p=>p[2]==='N')),mod=emb(PAISAGENS.filter(p=>p[2]==='M'));const ps=emb([...nat.slice(0,n/2),...mod.slice(0,n/2)]);
       return{folha:head('Paisagem natural ou modificada?','Escreva <b>N</b> se a paisagem é <b>natural</b> ou <b>M</b> se foi <b>modificada</b> pelo ser humano. Depois, explique uma resposta.')+
         '<div class="leg" style="grid-template-columns:1fr 1fr"><div><b>N</b>Natural</div><div><b>M</b>Modificada pelo ser humano</div></div><div class="g2">'+
-        ps.map((p,i)=>\`<div class="item foto"><img src="/assets/paisagem/\${p[1]}.jpg" alt=""><span style="flex:1;font-size:18px;font-weight:700">\${i+1}. \${p[0]}</span><span class="box vazia"></span></div>\`).join('')+'</div>'+linhas(2),
+        ps.map((p,i)=>\`<div class="item foto" style="padding:10px;gap:9px"><img src="/assets/paisagem/\${p[1]}.jpg" alt=""><span style="flex:1;min-width:0;font-size:16px;font-weight:700">\${i+1}. \${p[0]}</span><span class="box vazia"></span></div>\`).join('')+'</div>'+linhas(2),
         gab:ps.map((p,i)=>\`\${i+1}. \${p[0]} → <b>\${p[2]}</b> (\${p[2]==='N'?'natural':'modificada'})\`).join('<br>')}}},
   leitura:{i:'🌍',n:'Leitura de mapa',d:'mapas do IBGE',c:'#1F4E9A',qtd:false,prox(){const i=MAPAS.findIndex(m=>m[0]===st.mapa);st.mapa=MAPAS[(i+1)%MAPAS.length][0]},opts:()=>\`<div class="field"><label>Mapa</label>\${segBtns('mapa',MAPAS.map(m=>[m[0],m[2].replace(/^Mapa-múndi: /,'')]))}</div>\`,
     gerar(){const m=MAPAS.find(x=>x[0]===st.mapa)||MAPAS[0];

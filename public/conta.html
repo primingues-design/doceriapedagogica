@@ -1,6 +1,7 @@
 ﻿<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<meta name="color-scheme" content="only light"><script src="/js/dp-claro.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Acesso — DoceriaPedagógica</title>
@@ -1000,9 +1001,9 @@
       </a>
       <div class="auth-left-mid">
         <div class="auth-headline">Comece <em>grátis</em><br>hoje mesmo.</div>
-        <div class="auth-sub">5 materiais gratuitos por mês. Sem cartão de crédito. Cancele quando quiser.</div>
+        <div class="auth-sub">5 materiais grátis para começar e mais 1 por semana. Sem cartão de crédito.</div>
         <div class="auth-features">
-          <div class="auth-feature"><div class="auth-feature-icon">🎁</div>5 materiais grátis/mês no plano Free</div>
+          <div class="auth-feature"><div class="auth-feature-icon">🎁</div>5 materiais grátis + 1 por semana</div>
           <div class="auth-feature"><div class="auth-feature-icon">⚡</div>Geração em menos de 60 segundos</div>
           <div class="auth-feature"><div class="auth-feature-icon">🔒</div>Seus materiais sempre salvos</div>
           <div class="auth-feature"><div class="auth-feature-icon">📱</div>Acesse em qualquer dispositivo</div>
@@ -1301,8 +1302,8 @@
             <div class="plan-price">R$0</div>
             <div class="plan-period">para sempre</div>
             <div class="plan-credits-box">
-              <div class="plan-credits-num">10</div>
-              <div class="plan-credits-label">gerações no 1º mês<br>depois 5/mês • renovam no dia 1º</div>
+              <div class="plan-credits-num">5</div>
+              <div class="plan-credits-label">materiais para começar<br>depois, 1 grátis por semana</div>
             </div>
             <ul class="plan-features">
               <li class="plan-feature"><span class="plan-check">✓</span>Acesso a todos os geradores</li>
@@ -1320,7 +1321,7 @@
             <div class="plan-period">/mês • cancele quando quiser</div>
             <div class="plan-credits-box">
               <div class="plan-credits-num">40</div>
-              <div class="plan-credits-label">gerações por mês<br>renovam no 1º de cada mês</div>
+              <div class="plan-credits-label">gerações por mês<br>renovam a cada 30 dias</div>
             </div>
             <ul class="plan-features">
               <li class="plan-feature"><span class="plan-check">✓</span>40 gerações por mês</li>
@@ -1689,17 +1690,24 @@
     refreshCredits(); // busca saldo atualizado do Supabase
   }
 
+  // O banco cria a conta grátis com 10, e o servidor acerta para 5 no primeiro uso (lib/creditos.ts).
+  // Aqui mostramos desde o início o saldo que vale.
+  function saldoReal(d) {
+    const nova = d.plan === 'Free' && !d.credits_reset_at && d.created_at >= '2026-10-19';
+    return nova && d.credits > 5 && d.credits <= 10 ? 5 : d.credits;
+  }
+
   // Busca créditos e plano atualizados do Supabase (chamada em background)
   async function refreshCredits() {
     if (!currentUser) return;
     try {
       const { data } = await sb
         .from('profiles')
-        .select('credits, plan, total_materials, total_pdfs')
+        .select('credits, plan, total_materials, total_pdfs, credits_reset_at, created_at')
         .eq('id', currentUser.id)
         .maybeSingle();
       if (data) {
-        currentUser.credits       = data.credits        ?? currentUser.credits;
+        currentUser.credits       = saldoReal(data)     ?? currentUser.credits;
         currentUser.plan          = data.plan           || currentUser.plan;
         currentUser.totalMaterials= data.total_materials ?? currentUser.totalMaterials;
         currentUser.totalPdfs     = data.total_pdfs     ?? currentUser.totalPdfs;
@@ -1718,7 +1726,7 @@
         nome: data.nome || user.email.split('@')[0],
         email: user.email,
         nivel: data.nivel || 'EJA',
-        credits: data.credits ?? 5,
+        credits: saldoReal(data) ?? 5,
         plan: data.plan || 'Free',
         totalMaterials: data.total_materials || 0,
         totalPdfs: data.total_pdfs || 0
@@ -1862,7 +1870,7 @@
       // Instantâneo (confirmação desligada) → entra direto no painel
       err.classList.remove('show');
       try { await loadProfile(data.user); } catch (_) {
-        currentUser = { id: data.user.id, nome: email.split('@')[0], email: data.user.email, nivel: 'EJA', credits: 10, plan: 'Free', totalMaterials: 0, totalPdfs: 0 };
+        currentUser = { id: data.user.id, nome: email.split('@')[0], email: data.user.email, nivel: 'EJA', credits: 5, plan: 'Free', totalMaterials: 0, totalPdfs: 0 };
       }
       if (window.dpTrack) window.dpTrack('sign_up', { method: 'quick_email' });
       showDashboard();
@@ -2070,7 +2078,7 @@
     const initials = name.charAt(0).toUpperCase();
     const credits = currentUser.credits ?? 5;
     const plan = currentUser.plan || 'Free';
-    const maxCredits = plan === 'Pro' ? 40 : plan === 'Escola' ? 400 : 10;
+    const maxCredits = plan === 'Pro' ? 40 : plan === 'Escola' ? 400 : 5;
     const barPct = Math.min(100, Math.round((credits / maxCredits) * 100));
 
     // greeting

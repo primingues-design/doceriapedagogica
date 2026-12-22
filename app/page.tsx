@@ -143,7 +143,7 @@ export default function Home() {
           </nav>
           <div className="ml-auto flex items-center gap-3">
             {logada ? (
-              <a href="/conta.html" className="b3d bg-[#C8742A] text-white font-extrabold px-4 sm:px-5 py-2 sm:py-2.5 text-sm sm:text-base whitespace-nowrap rounded-full shadow-[0_4px_0_#9A5418]">Minha conta →</a>
+              <a href="/conta.html" className="b3d bg-[#C8742A] text-white font-extrabold px-4 sm:px-5 py-2 sm:py-2.5 text-sm sm:text-base whitespace-nowrap rounded-full shadow-[0_4px_0_#9A5418]"><span className="sm:hidden">Conta</span><span className="hidden sm:inline">Minha conta →</span></a>
             ) : (
               <>
                 <Link href="/conta.html" className="hidden sm:block font-bold text-[#6B3A1F] hover:text-[#C8742A]">Entrar</Link>

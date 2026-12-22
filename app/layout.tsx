@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
 import CookieBanner from "./components/CookieBanner";
@@ -63,6 +63,8 @@ export const metadata: Metadata = {
     "p:domain_verify": "5c3d58fde501e6299a87f3454a4ea932",
   },
 };
+
+export const viewport: Viewport = { colorScheme: "only light" };
 
 export default function RootLayout({
   children,

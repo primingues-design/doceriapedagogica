@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<meta name="color-scheme" content="only light"><script src="/js/dp-claro.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Atividades de Alfabetização para Imprimir | Doceria Pedagógica</title>
@@ -102,7 +103,7 @@ html,body{overflow-x:hidden}
 .gaba-tag{margin:14px auto 0;max-width:760px;text-align:center;font-weight:900;color:#7D5A44;font-size:14px}
 .gaba{display:none}
 /* layouts das atividades */
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 22px}
 .paper>.g2{flex:1;grid-auto-rows:1fr;align-content:stretch;min-height:0}
 .paper>.lig{flex:1;align-content:space-evenly}
 .q6 .item .fig{font-size:76px}.q6 .item .sil,.q6 .item .box{font-size:32px}.q6 .opts span{width:52px;height:52px;font-size:30px}
@@ -111,6 +112,7 @@ html,body{overflow-x:hidden}
 .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .item{border:2px dashed #E8D9C9;border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:12px}
 .box{display:inline-grid;place-items:center;width:34px;height:40px;border:2px solid #333;border-radius:6px;font-size:24px;font-weight:700;margin:2px;vertical-align:middle}
+.item>.box{flex:none}
 .box.vazia{border-style:solid;background:#FFFBEA}
 .sil{display:inline-block;font-size:26px;font-weight:700;letter-spacing:1px}
 .fam{display:flex;justify-content:center;gap:10px;margin:4px 0 18px;flex-wrap:wrap}
@@ -167,7 +169,7 @@ section{padding:46px 0}
   body{background:#fff}
   body>*:not(.print-area){display:none !important}
   .print-area{display:block !important}
-  .paper{box-shadow:none;width:auto;zoom:1 !important;aspect-ratio:auto;height:100vh;padding:0}
+  .paper{box-shadow:none;width:auto;zoom:1 !important;aspect-ratio:auto;height:272mm;padding:0}
   .gaba{display:flex;break-before:page}
   @page{size:A4;margin:12mm}
 }

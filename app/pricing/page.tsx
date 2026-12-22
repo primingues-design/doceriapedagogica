@@ -182,7 +182,7 @@ export default function PricingPage() {
                 <ul className="space-y-2.5 text-sm text-[#6B3A1F] mb-6">
                   <li className="flex items-start gap-2"><span className="text-[#C8742A] mt-0.5">✓</span>40 gerações por mês</li>
                   <li className="flex items-start gap-2"><span className="text-[#C8742A] mt-0.5">✓</span>Todas as ferramentas de IA</li>
-                  <li className="flex items-start gap-2"><span className="text-[#C8742A] mt-0.5">✓</span>Download ilimitado em PDF</li>
+                  <li className="flex items-start gap-2"><span className="text-[#C8742A] mt-0.5">✓</span>PDF pronto para imprimir</li>
                   <li className="flex items-start gap-2"><span className="text-[#C8742A] mt-0.5">✓</span>Suporte prioritário</li>
                 </ul>
               </div>

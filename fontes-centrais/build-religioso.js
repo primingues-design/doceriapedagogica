@@ -20,6 +20,7 @@ const og='https://doceriapedagogica.com/og/ensino-religioso.jpg';
 const head=`<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<meta name="color-scheme" content="only light"><script src="/js/dp-claro.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Atividades de Ensino Religioso para Imprimir | Doceria Pedagógica</title>
