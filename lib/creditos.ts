@@ -17,6 +17,11 @@ export const CRED = { anonimo: 3, bonusEmail: 2, cadastro: 5, semanal: 1, novosD
 
 const PLAN_MONTHLY_CREDITS: Record<string, number> = { Pro: 40, Escola: 400 };
 
+/** Plano pago é compra única de 31 dias (não há cobrança automática): passou da data, vale como gratuito.
+    Sem data (plano dado à mão) não vence. */
+export const planoVencido = (p: { plan?: string | null; plan_expires_at?: string | null }) =>
+  !!p.plan && p.plan in PLAN_MONTHLY_CREDITS && !!p.plan_expires_at && new Date(p.plan_expires_at).getTime() <= Date.now();
+
 export async function supaFetch(path: string, options: RequestInit = {}) {
   const key = SUPA_KEY();
   return fetch(`${SUPA_URL}/rest/v1${path}`, {
@@ -64,7 +69,7 @@ export async function cobrar(user: VerifiedUser, custo: number, tentativa = 1): 
   if (!SUPA_KEY()) return { ok: false, status: 500, body: { error: 'Servidor não configurado' } };
 
   const profileRes = await supaFetch(
-    `/profiles?id=eq.${userId}&select=plan,credits,credits_reset_at,created_at,is_creator`
+    `/profiles?id=eq.${userId}&select=plan,credits,credits_reset_at,created_at,is_creator,plan_expires_at`
   );
   const profiles = await profileRes.json();
   let profile = profiles?.[0];
@@ -79,7 +84,7 @@ export async function cobrar(user: VerifiedUser, custo: number, tentativa = 1): 
         ? { id: userId, nome, nivel: '', plan: 'Anonimo', credits: CRED.anonimo }
         : { id: userId, nome, nivel: '', plan: 'Free', credits: CRED.cadastro, credits_reset_at: new Date().toISOString() }),
     }).catch(() => {});
-    const reRes = await supaFetch(`/profiles?id=eq.${userId}&select=plan,credits,credits_reset_at,created_at,is_creator`);
+    const reRes = await supaFetch(`/profiles?id=eq.${userId}&select=plan,credits,credits_reset_at,created_at,is_creator,plan_expires_at`);
     const reArr = await reRes.json().catch(() => []);
     profile = reArr?.[0];
     if (!profile) return { ok: false, status: 404, body: { error: 'Perfil não encontrado' } };
@@ -93,6 +98,22 @@ export async function cobrar(user: VerifiedUser, custo: number, tentativa = 1): 
   const salvar = (campos: Record<string, unknown>) => supaFetch(`/profiles?id=eq.${userId}`, {
     method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(campos),
   });
+
+  if (!user.isAnonymous && planoVencido(profile)) {
+    // Fim do prazo: volta ao gratuito e FICA com os créditos que tiver. Só muda se o plano ainda for este
+    // (uma nova compra no mesmo instante não se perde).
+    const venc = encodeURIComponent(profile.plan_expires_at);
+    const r = await supaFetch(`/profiles?id=eq.${userId}&plan=eq.${plan}&plan_expires_at=eq.${venc}&select=id`, {
+      method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ plan: 'Free', credits_reset_at: agora }),
+    });
+    const mudou = r.ok ? await r.json().catch(() => []) : [];
+    if (!mudou.length) {
+      if (tentativa < 5) return cobrar(user, custo, tentativa + 1);
+      return { ok: false, status: 503, body: { error: 'Não consegui conferir seu plano agora. Tente de novo em instantes.' } };
+    }
+    plan = 'Free';
+    profile.credits_reset_at = agora;
+  }
 
   if (user.isAnonymous) {
     // Visitante sem cadastro: 3 para experimentar (o trigger do banco cria o perfil
@@ -136,9 +157,13 @@ export async function cobrar(user: VerifiedUser, custo: number, tentativa = 1): 
       await salvar({ credits, credits_reset_at: agora });
     } else {
       const daysSince = (Date.now() - new Date(refDate).getTime()) / 86_400_000;
-      if (daysSince >= 30) {
-        credits = monthlyLimit;
-        await salvar({ credits: monthlyLimit, credits_reset_at: agora });
+      // Cada compra já entrega os créditos do mês. Só há nova entrega se ainda restar outro mês pago
+      // (duas compras seguidas) ou se o plano não tiver data. Nunca reduz créditos avulsos.
+      const fim = profile.plan_expires_at ? new Date(profile.plan_expires_at).getTime() : Infinity;
+      const outroMes = fim > new Date(refDate).getTime() + 45 * 86_400_000;
+      if (daysSince >= 30 && outroMes) {
+        credits = Math.max(credits, monthlyLimit);
+        await salvar({ credits, credits_reset_at: agora });
       }
     }
   }

@@ -310,7 +310,7 @@ export default function Home() {
             <div className="rounded-2xl bg-[#EEE9FF] p-5"><div className="baloo text-3xl font-extrabold text-[#6A4FD8]">R$ 9,90</div><div className="font-bold">10 créditos que não expiram</div></div>
           </div>
           <div className="text-center mt-6">
-            <Link href="/pricing" className="font-extrabold text-[#C8742A] hover:underline">Ver todos os pacotes →</Link>
+            <Link href="/pricing" className="b3d inline-block bg-[#C8742A] text-white text-lg font-extrabold px-7 py-3.5 rounded-2xl shadow-[0_6px_0_#9A5418]">💳 Comprar créditos</Link>
           </div>
         </div>
       </section>

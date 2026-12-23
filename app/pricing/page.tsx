@@ -1,6 +1,5 @@
 'use client'
 
-import { useState } from 'react'
 import Link from 'next/link'
 
 export const dynamic = 'force-static'
@@ -13,8 +12,6 @@ const PACKS = [
 ]
 
 export default function PricingPage() {
-  const [anual, setAnual] = useState(false)
-
   return (
     <main className="min-h-screen bg-[#FFFAF5] overflow-x-hidden">
       {/* NAV */}
@@ -57,7 +54,7 @@ export default function PricingPage() {
             {PACKS.map((p) => (
               <Link
                 key={p.credits}
-                href="/conta.html"
+                href="/conta.html?plans=1"
                 className={`group relative rounded-3xl p-6 flex flex-col items-center text-center transition hover:-translate-y-1 ${
                   p.best
                     ? 'bg-[#C8742A] text-white shadow-xl ring-2 ring-[#C8742A]'
@@ -120,34 +117,12 @@ export default function PricingPage() {
       <section className="py-14 px-4 sm:px-8 bg-[#FDF6ED]">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-8">
-            <div className="text-xs font-bold uppercase tracking-widest text-[#C8742A] mb-2">Prefere no automático?</div>
-            <h2 className="text-3xl font-bold text-[#3D1F0D] mb-3">Planos mensais</h2>
+            <div className="text-xs font-bold uppercase tracking-widest text-[#C8742A] mb-2">Usa toda semana?</div>
+            <h2 className="text-3xl font-bold text-[#3D1F0D] mb-3">Planos de 1 mês</h2>
             <p className="text-[#8A7060] max-w-lg mx-auto mb-6">
-              Para quem cria materiais toda semana e quer créditos renovando sozinhos. Cancele quando quiser.
+              Para quem cria materiais toda semana. O pagamento é único e não renova sozinho: no fim do prazo, a conta volta ao gratuito e você fica com os créditos que sobrarem.
             </p>
 
-            {/* Toggle Mensal / Anual */}
-            <div className="inline-flex items-center bg-white rounded-full p-1 gap-1 border border-[#C8742A]/10">
-              <button
-                onClick={() => setAnual(false)}
-                className={`px-5 py-2 rounded-full text-sm font-semibold transition ${
-                  !anual ? 'bg-[#C8742A] text-white shadow-sm' : 'text-[#8A7060] hover:text-[#3D1F0D]'
-                }`}
-              >
-                Mensal
-              </button>
-              <button
-                onClick={() => setAnual(true)}
-                className={`px-5 py-2 rounded-full text-sm font-semibold transition flex items-center gap-2 ${
-                  anual ? 'bg-[#C8742A] text-white shadow-sm' : 'text-[#8A7060] hover:text-[#3D1F0D]'
-                }`}
-              >
-                Anual
-                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${anual ? 'bg-white/20 text-white' : 'bg-[#C8742A] text-white'}`}>
-                  -10%
-                </span>
-              </button>
-            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 items-start">
@@ -161,36 +136,23 @@ export default function PricingPage() {
                 <p className="text-[#8A7060] text-sm mb-5">Para a professora ativa que cria materiais toda semana.</p>
 
                 <div className="mb-5">
-                  {anual ? (
-                    <>
-                      <span className="text-3xl font-bold text-[#3D1F0D]">R$17,90</span>
-                      <span className="text-[#8A7060] text-sm ml-1">/mês</span>
-                      <div className="text-xs text-[#8A7060] mt-1">
-                        R$214,90 cobrado anualmente
-                        <span className="ml-2 bg-[#C8742A]/10 text-[#C8742A] px-2 py-0.5 rounded-full font-semibold">economize 10%</span>
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <span className="text-3xl font-bold text-[#3D1F0D]">R$19,90</span>
-                      <span className="text-[#8A7060] text-sm ml-1">/mês</span>
-                      <div className="text-xs text-[#8A7060] mt-1">Valor promocional de lançamento</div>
-                    </>
-                  )}
+                  <span className="text-3xl font-bold text-[#3D1F0D]">R$19,90</span>
+                  <span className="text-[#8A7060] text-sm ml-1">por 31 dias</span>
+                  <div className="text-xs text-[#8A7060] mt-1">Valor promocional de lançamento • não renova sozinho</div>
                 </div>
 
                 <ul className="space-y-2.5 text-sm text-[#6B3A1F] mb-6">
-                  <li className="flex items-start gap-2"><span className="text-[#C8742A] mt-0.5">✓</span>40 gerações por mês</li>
+                  <li className="flex items-start gap-2"><span className="text-[#C8742A] mt-0.5">✓</span>40 gerações em cada compra</li>
                   <li className="flex items-start gap-2"><span className="text-[#C8742A] mt-0.5">✓</span>Todas as ferramentas de IA</li>
                   <li className="flex items-start gap-2"><span className="text-[#C8742A] mt-0.5">✓</span>PDF pronto para imprimir</li>
                   <li className="flex items-start gap-2"><span className="text-[#C8742A] mt-0.5">✓</span>Suporte prioritário</li>
                 </ul>
               </div>
               <Link
-                href="/conta.html"
+                href="/conta.html?plans=1"
                 className="mt-auto inline-flex w-full justify-center rounded-full bg-[#C8742A] px-6 py-3 text-sm font-semibold text-white hover:bg-[#6B3A1F] transition"
               >
-                {anual ? 'Assinar plano anual' : 'Assinar plano mensal'}
+                Quero o plano Pro
               </Link>
             </div>
 
@@ -242,8 +204,8 @@ export default function PricingPage() {
               <p className="text-[#8A7060] text-sm">Cada vez que você clica em "Gerar" para criar um material (plano de aula, apostila, atividade etc.), conta como 1 geração — ou seja, 1 crédito.</p>
             </div>
             <div>
-              <h3 className="font-semibold text-[#3D1F0D] mb-1">E os planos mensais, valem a pena?</h3>
-              <p className="text-[#8A7060] text-sm">Se você cria materiais toda semana, o plano Pro sai mais barato por geração e renova sozinho. Para uso ocasional, os pacotes avulsos costumam ser a melhor escolha.</p>
+              <h3 className="font-semibold text-[#3D1F0D] mb-1">E os planos de 1 mês, valem a pena?</h3>
+              <p className="text-[#8A7060] text-sm">Se você cria materiais toda semana, o plano Pro sai mais barato por geração. Ele vale 31 dias e não renova sozinho: você só paga de novo se quiser continuar. Para uso ocasional, os pacotes avulsos costumam ser a melhor escolha.</p>
             </div>
             <div>
               <h3 className="font-semibold text-[#3D1F0D] mb-1">Como pago?</h3>

@@ -1096,6 +1096,7 @@
         <div class="dash-plan-bar">
           <div class="dash-plan-bar-fill" id="sb-bar" style="width:100%"></div>
         </div>
+        <button class="btn-plan btn-plan-gold" style="margin-top:12px;padding:9px 10px;font-size:13px" onclick="showScreen('screen-plans')">💳 Comprar créditos</button>
       </div>
 
       <div class="dash-user">
@@ -1115,7 +1116,7 @@
       <div class="nd-wrap">
         <div class="nd-top">
           <div><h1 class="nd-h1" id="dash-greeting">Bom dia, Professora! ☀️</h1><p class="nd-sub">O que vamos preparar para a sua turma hoje?</p></div>
-          <button class="nd-chip" onclick="showScreen('screen-plans')">✦ <span id="top-credits">5</span> créditos</button>
+          <button class="nd-chip" onclick="showScreen('screen-plans')">✦ <span id="top-credits">5</span> créditos · <b>comprar</b></button>
         </div>
 
         <!-- BUSCA -->
@@ -1244,7 +1245,7 @@
       <div class="dash-topbar">
         <div>
           <div class="dash-page-title">Planos e Créditos</div>
-          <div class="dash-page-sub">Compre créditos avulsos e pague só pelo que usar — sem assinatura. Ou assine um plano mensal.</div>
+          <div class="dash-page-sub">Compre créditos avulsos e pague só pelo que usar — sem assinatura. Ou escolha o plano de 1 mês.</div>
         </div>
       </div>
 
@@ -1297,8 +1298,8 @@
 
         <!-- PLANOS MENSAIS (secundário) -->
         <div class="credits-section" style="margin-top:44px;">
-          <div class="credits-section-title">Prefere no automático? Planos mensais</div>
-          <div class="credits-section-sub">Para quem cria materiais toda semana e quer os créditos renovando sozinhos. Cancele quando quiser.</div>
+          <div class="credits-section-title">Usa toda semana? Planos de 1 mês</div>
+          <div class="credits-section-sub">Pagamento único, vale 31 dias e <strong>não renova sozinho</strong>. Quando acaba, sua conta volta ao gratuito e você fica com os créditos que sobrarem.</div>
         </div>
         <div class="plans-grid">
           <div class="plan-card" id="plan-card-free">
@@ -1323,19 +1324,19 @@
             <div class="plan-badge popular" id="plan-badge-pro">🚀 Lançamento</div>
             <div class="plan-name">Pro</div>
             <div class="plan-price">R$19,90</div>
-            <div class="plan-period">/mês • cancele quando quiser</div>
+            <div class="plan-period">por 31 dias • não renova sozinho</div>
             <div class="plan-credits-box">
               <div class="plan-credits-num">40</div>
-              <div class="plan-credits-label">gerações por mês<br>renovam a cada 30 dias</div>
+              <div class="plan-credits-label">gerações<br>para usar no seu mês</div>
             </div>
             <ul class="plan-features">
-              <li class="plan-feature"><span class="plan-check">✓</span>40 gerações por mês</li>
+              <li class="plan-feature"><span class="plan-check">✓</span>40 gerações em cada compra</li>
               <li class="plan-feature"><span class="plan-check">✓</span>Todos os geradores</li>
               <li class="plan-feature"><span class="plan-check">✓</span>PDF sem marca d'água</li>
               <li class="plan-feature"><span class="plan-check">✓</span>Suporte prioritário</li>
               <li class="plan-feature"><span class="plan-check">✓</span>Novidades em primeira mão</li>
             </ul>
-            <button class="btn-plan btn-plan-gold" id="btn-pro" onclick="doCheckout('plan_pro_mensal',this)">⚡ Assinar por R$19,90</button>
+            <button class="btn-plan btn-plan-gold" id="btn-pro" onclick="doCheckout('plan_pro_mensal',this)">⚡ Ativar por R$19,90</button>
           </div>
 
           <div class="plan-card" id="plan-card-escola">
@@ -1377,9 +1378,9 @@
       <div class="order-box">
         <div>
           <div class="order-name" id="order-name">Pro Mensal</div>
-          <div class="order-sub" id="order-sub">Assinatura recorrente • cancele quando quiser</div>
+          <div class="order-sub" id="order-sub">Pagamento único • vale 31 dias</div>
         </div>
-        <div class="order-price" id="order-price">R$ 39,00</div>
+        <div class="order-price" id="order-price">R$ 19,90</div>
       </div>
 
       <div class="payment-methods">
@@ -1688,8 +1689,12 @@
     } catch (_) {}
   }
 
+  // /conta.html?plans=1 (botões "Comprar créditos"): depois de entrar, abre direto a tela de compra
+  let abrirPlanos = new URLSearchParams(location.search).get('plans') === '1';
+
   function showDashboard() {
-    showScreen('screen-dashboard');
+    showScreen(abrirPlanos ? 'screen-plans' : 'screen-dashboard');
+    abrirPlanos = false;
     updateDashUI();
     loadHistory('history-list', 5);
     refreshCredits(); // busca saldo atualizado do Supabase
@@ -1708,18 +1713,26 @@
     return nova && d.credits > 5 && d.credits <= 10 ? 5 : d.credits;
   }
 
+  // Plano pago vale 31 dias por compra; passou da data, é gratuito (o servidor usa a mesma regra).
+  function planoReal(d) {
+    const pago = d.plan === 'Pro' || d.plan === 'Escola';
+    return pago && d.plan_expires_at && new Date(d.plan_expires_at) <= new Date() ? 'Free' : (d.plan || 'Free');
+  }
+  const planoAte = d => planoReal(d) !== 'Free' && d.plan_expires_at ? new Date(d.plan_expires_at).toLocaleDateString('pt-BR') : '';
+
   // Busca créditos e plano atualizados do Supabase (chamada em background)
   async function refreshCredits() {
     if (!currentUser) return;
     try {
       const { data } = await sb
         .from('profiles')
-        .select('credits, plan, total_materials, total_pdfs, credits_reset_at, created_at')
+        .select('credits, plan, total_materials, total_pdfs, credits_reset_at, created_at, plan_expires_at')
         .eq('id', currentUser.id)
         .maybeSingle();
       if (data) {
         currentUser.credits       = saldoReal(data)     ?? currentUser.credits;
-        currentUser.plan          = data.plan           || currentUser.plan;
+        currentUser.plan          = planoReal(data);
+        currentUser.planoAte      = planoAte(data);
         currentUser.totalMaterials= data.total_materials ?? currentUser.totalMaterials;
         currentUser.totalPdfs     = data.total_pdfs     ?? currentUser.totalPdfs;
         updateDashUI();
@@ -1738,7 +1751,8 @@
         email: user.email,
         nivel: data.nivel || 'EJA',
         credits: saldoReal(data) ?? 5,
-        plan: data.plan || 'Free',
+        plan: planoReal(data),
+        planoAte: planoAte(data),
         totalMaterials: data.total_materials || 0,
         totalPdfs: data.total_pdfs || 0
       };
@@ -2101,7 +2115,7 @@
     ['dash-avatar','dash-avatar2'].forEach(id => { const e=document.getElementById(id); if(e) e.textContent=initials; });
     ['dash-user-name','dash-user-name2'].forEach(id => { const e=document.getElementById(id); if(e) e.textContent=name; });
     ['dash-user-email','dash-user-email2'].forEach(id => { const e=document.getElementById(id); if(e) e.textContent=currentUser.email; });
-    ['sb-plan-name','sb-plan-name2','sb-plan-name3'].forEach(id => { const e=document.getElementById(id); if(e) e.textContent='Plano ' + plan; });
+    ['sb-plan-name','sb-plan-name2','sb-plan-name3'].forEach(id => { const e=document.getElementById(id); if(e) e.textContent='Plano ' + plan + (currentUser.planoAte ? ' · até ' + currentUser.planoAte : ''); });
     ['sb-credits','sb-credits2','sb-credits3'].forEach(id => { const e=document.getElementById(id); if(e) e.textContent=credits; });
     ['top-credits','top-credits3'].forEach(id => { const e=document.getElementById(id); if(e) e.textContent=credits; });
     ['dash-avatar3'].forEach(id => { const e=document.getElementById(id); if(e) e.textContent=initials; });
@@ -2147,19 +2161,19 @@
     // Botões
     const btnFree = document.getElementById('btn-free');
     if (btnFree) {
-      btnFree.textContent = isFree ? 'Plano atual' : 'Fazer downgrade';
+      btnFree.textContent = isFree ? 'Plano atual' : 'Volta sozinho no fim do prazo';
       btnFree.className   = isFree ? 'btn-plan btn-plan-current' : 'btn-plan btn-plan-outline';
-      btnFree.disabled    = isFree;
+      btnFree.disabled    = true;
     }
     const btnPro = document.getElementById('btn-pro');
     if (btnPro) {
       if (isPro) {
-        btnPro.textContent = '✓ Plano atual';
+        btnPro.textContent = '✓ Plano atual' + (currentUser.planoAte ? ' · até ' + currentUser.planoAte : '');
         btnPro.className   = 'btn-plan btn-plan-current';
         btnPro.disabled    = true;
         btnPro.onclick     = null;
       } else {
-        btnPro.textContent = '⚡ Assinar por R$19,90';
+        btnPro.textContent = '⚡ Ativar por R$19,90';
         btnPro.className   = 'btn-plan btn-plan-gold';
         btnPro.disabled    = false;
         btnPro.onclick     = function(){ doCheckout('plan_pro_mensal', this); };

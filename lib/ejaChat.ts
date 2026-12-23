@@ -1,6 +1,6 @@
 // Códigos de turma do Ajudante IA da EJA (tabela public.eja_chat_codigos — ver supabase-migration-eja-chat.sql).
 // Só professoras com plano pago (Pro/Escola) ou contas-criadoras geram código. O código vale ~3 h e tem teto de mensagens.
-import { SUPA_KEY, supaFetch, isCreatorEmail } from '@/lib/creditos';
+import { SUPA_KEY, supaFetch, isCreatorEmail, planoVencido } from '@/lib/creditos';
 import type { VerifiedUser } from '@/lib/verifyUser';
 
 export const VALIDADE_HORAS = 3;
@@ -17,9 +17,9 @@ export async function podeGerarCodigo(user: VerifiedUser): Promise<boolean> {
   if (user.isAnonymous) return false;
   if (isCreatorEmail(user.email)) return true;
   if (!SUPA_KEY()) return false;
-  const r = await supaFetch(`/profiles?id=eq.${user.id}&select=plan,is_creator`);
+  const r = await supaFetch(`/profiles?id=eq.${user.id}&select=plan,is_creator,plan_expires_at`);
   const p = (await r.json().catch(() => []))?.[0];
-  return !!p && (p.is_creator === true || PLANOS_PAGOS.includes(String(p.plan)));
+  return !!p && (p.is_creator === true || (PLANOS_PAGOS.includes(String(p.plan)) && !planoVencido(p)));
 }
 
 function sortear(n = 5) {

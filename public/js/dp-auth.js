@@ -35,7 +35,7 @@
    */
   window.dpHandleNoCredits = function (errBox) {
     var msg = '⚠️ Seus créditos acabaram. Você ganha 1 material grátis por semana — ou ' +
-      '<a href="/conta.html" style="color:#2d6e6e;font-weight:600;text-decoration:underline;">compre créditos avulsos →</a>';
+      '<a href="/conta.html?plans=1" style="color:#2d6e6e;font-weight:600;text-decoration:underline;">compre créditos avulsos →</a>';
     if (errBox) {
       errBox.innerHTML = msg;
       errBox.style.display = 'block';
@@ -48,7 +48,7 @@
         'font-size:13px;z-index:99999;box-shadow:0 4px 20px rgba(0,0,0,.25);' +
         'font-family:Outfit,sans-serif;text-align:center;';
       t.innerHTML = '⚠️ Seus créditos acabaram. ' +
-        '<a href="/conta.html" style="color:#fff;font-weight:700;text-decoration:underline;">Ver créditos →</a>';
+        '<a href="/conta.html?plans=1" style="color:#fff;font-weight:700;text-decoration:underline;">Comprar créditos →</a>';
       document.body.appendChild(t);
       setTimeout(function () { if (t.parentNode) t.remove(); }, 7000);
     }
@@ -277,7 +277,42 @@
     var cta = document.querySelector('.cta-top');
     if (cta && /Testar/.test(cta.textContent)) { cta.textContent = 'Minha conta'; cta.setAttribute('href', '/conta.html'); }
   }
-  function aoCarregar() { preencherTema(); ajustarTopo(); }
+  /* Botões "Comprar créditos" nas centrais e ferramentas da professora: no topo (telas largas), perto do botão
+     de gerar/imprimir e no fim da página. Não aparecem nas páginas de jogo e chat, usadas pelos alunos. */
+  var SEM_COMPRA = /\/(ajudante-ia|trilha|memoria|jogos|lousa|interativo|palavras|ingles-jogo|maonaMassa)(\.html)?$/;
+  function botoesComprar() {
+    if (SEM_COMPRA.test(location.pathname)) return;
+    var st = document.createElement('style');
+    st.textContent = 'a.dp-comprar{display:inline-block;background:#1E8A72;color:#fff!important;font-family:inherit;font-weight:800;font-size:14px;line-height:1.2;' +
+      'padding:9px 15px;border-radius:99px;text-decoration:none!important;white-space:nowrap;text-align:center}a.dp-comprar:hover{background:#176d5a}' +
+      'a.dp-comprar-topo{flex:none;margin:-8px 12px -8px auto}.top-links a.dp-comprar-topo,.topbar-nav a.dp-comprar-topo{margin:-8px 6px}' +
+      'a.dp-comprar-perto{display:block;margin-top:12px;border-radius:12px;padding:11px 12px;white-space:normal}' +
+      '.dp-comprar-faixa{max-width:760px;margin:28px auto;padding:20px 18px;border-radius:20px;background:#DDF7EE;color:#3D1F0D;text-align:center;font-weight:700;font-size:16px;line-height:1.4}' +
+      '.dp-comprar-faixa a{margin-top:12px;font-size:16px;padding:12px 22px}' +
+      '@media(max-width:900px){a.dp-comprar-topo{display:none}}@media print{.dp-comprar,.dp-comprar-faixa{display:none!important}}';
+    document.head.appendChild(st);
+    function novo(tipo, texto) {
+      var a = document.createElement('a');
+      a.className = 'dp-comprar dp-comprar-' + tipo; a.href = '/conta.html?plans=1'; a.textContent = texto;
+      a.addEventListener('click', function () { track('clique_comprar', { lugar: tipo }); });
+      return a;
+    }
+    var ref = document.querySelector('.top-links .cta-top, .top-links .top-cta, .topbar .topbar-nav > :last-child, .topbar .topbar-back');
+    if (ref) ref.parentNode.insertBefore(novo('topo', '💳 Comprar créditos'), ref);
+    var texto = '💳 Comprar créditos · 10 por R$ 9,90';
+    var cred = document.querySelector('.cred'), ger = document.querySelector('.generate-btn, .btn-generate');
+    if (cred) cred.appendChild(novo('perto', texto));
+    else if (ger) ger.insertAdjacentElement('afterend', novo('perto', texto));
+    var rod = document.querySelector('body > footer, body > .footer');
+    var hub = document.getElementById('hubView');
+    if (rod || hub) {
+      var f = document.createElement('div');
+      f.className = 'dp-comprar-faixa'; f.textContent = 'Quer mais materiais prontos? São 10 créditos por R$ 9,90, e eles não expiram.';
+      f.appendChild(document.createElement('br')); f.appendChild(novo('fim', '💳 Comprar créditos'));
+      if (rod) rod.parentNode.insertBefore(f, rod); else hub.appendChild(f);
+    }
+  }
+  function aoCarregar() { preencherTema(); ajustarTopo(); try { botoesComprar(); } catch (e) {} }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', aoCarregar);
   else aoCarregar();
 
