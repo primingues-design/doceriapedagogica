@@ -799,6 +799,7 @@ Retorne APENAS JSON válido, sem markdown, sem texto antes ou depois.`,
       try { parsed = JSON.parse(raw.replace(/```json|```/g,'').trim()); }
       catch(e) { throw new Error('Formato inesperado. Tente novamente.'); }
 
+      if (!temPerguntas(parsed)) throw new Error('A trilha veio sem perguntas. Tente novamente.');
       trailData = parsed;
       showSetup();
 
@@ -816,6 +817,7 @@ Retorne APENAS JSON válido, sem markdown, sem texto antes ou depois.`,
 
   // ── SETUP SCREEN ──
   function showSetup() {
+    if (!temPerguntas(trailData)) { semTrilha(); return; }
     document.getElementById('setupTitle').textContent = trailData.titulo || 'Trilha do Conhecimento';
     document.getElementById('setupSub').textContent = `${trailData.disciplina || ''} • ${trailData.nivel || ''} • ${(trailData.perguntas||[]).length} perguntas`;
     document.getElementById('setupNumLabel').textContent = `Nomes dos ${numPlayers} jogador${numPlayers>1?'es':''}`;
@@ -842,8 +844,19 @@ Retorne APENAS JSON válido, sem markdown, sem texto antes ou depois.`,
     document.getElementById('winScreen').classList.toggle('show', name === 'win');
   }
 
+  const temPerguntas = t => !!t && Array.isArray(t.perguntas) && t.perguntas.length > 0;
+  function semTrilha() {
+    const err = document.getElementById('errorBox');
+    err.textContent = 'Crie a trilha primeiro: preencha o tema e o nível e clique em "Criar Trilha".';
+    err.classList.add('show');
+    document.getElementById('gameContainer').classList.remove('show');
+    document.getElementById('gameEmpty').style.display = 'flex';
+  }
+
   // ── START GAME ──
   function startGame() {
+    // Sem trilha criada não há perguntas: volta ao formulário com o aviso, em vez de travar.
+    if (!temPerguntas(trailData)) { semTrilha(); return; }
     players = [];
     for (let i = 0; i < numPlayers; i++) {
       const nameEl = document.getElementById('pname' + i);

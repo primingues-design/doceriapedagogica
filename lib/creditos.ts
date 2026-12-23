@@ -34,8 +34,28 @@ export type Cobranca =
   | { ok: true; isCreator: boolean; restante: number | null; devolver: () => Promise<void> }
   | { ok: false; status: number; body: Record<string, unknown> };
 
+/** Muda o saldo de "de" para "para" somente se ele ainda for "de". */
+async function trocarSaldo(userId: string, de: number, para: number): Promise<boolean> {
+  const r = await supaFetch(`/profiles?id=eq.${userId}&credits=eq.${de}&select=id`, {
+    method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ credits: para }),
+  });
+  if (!r.ok) return false;
+  const linhas = await r.json().catch(() => []);
+  return Array.isArray(linhas) && linhas.length === 1;
+}
+
+/** Soma de volta o que foi descontado, a partir do saldo ATUAL (que pode ter mudado durante a geração). */
+async function devolverCreditos(userId: string, custo: number): Promise<void> {
+  for (let i = 0; i < 5; i++) {
+    const r = await supaFetch(`/profiles?id=eq.${userId}&select=credits`);
+    const atual = r.ok ? (await r.json().catch(() => []))?.[0]?.credits : undefined;
+    if (typeof atual === "number" && await trocarSaldo(userId, atual, atual + custo)) return;
+  }
+  console.error("creditos: não consegui devolver", custo);
+}
+
 /** Confere o saldo (aplicando bônus/renovações) e desconta `custo`. Em caso de falha depois, chame devolver(). */
-export async function cobrar(user: VerifiedUser, custo: number): Promise<Cobranca> {
+export async function cobrar(user: VerifiedUser, custo: number, tentativa = 1): Promise<Cobranca> {
   const userId = user.id;
   const email = user.email;
   const ilimitado: Cobranca = { ok: true, isCreator: true, restante: null, devolver: async () => {} };
@@ -127,7 +147,10 @@ export async function cobrar(user: VerifiedUser, custo: number): Promise<Cobranc
     return { ok: false, status: 402, body: { error: 'Sem créditos disponíveis', upgrade: true, semanal: plan === 'Free' } };
   }
 
-  await salvar({ credits: credits - custo });
-  const antes = credits;
-  return { ok: true, isCreator: false, restante: credits - custo, devolver: async () => { await salvar({ credits: antes }); } };
+  // Só desconta se o saldo ainda for o que acabamos de ler: uma compra ou outra geração no mesmo instante não se perde.
+  if (!(await trocarSaldo(userId, credits, credits - custo))) {
+    if (tentativa < 5) return cobrar(user, custo, tentativa + 1);
+    return { ok: false, status: 503, body: { error: "Não consegui conferir seus créditos agora. Tente de novo em instantes." } };
+  }
+  return { ok: true, isCreator: false, restante: credits - custo, devolver: () => devolverCreditos(userId, custo) };
 }

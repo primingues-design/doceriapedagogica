@@ -4,10 +4,11 @@
 <meta name="color-scheme" content="only light"><script src="/js/dp-claro.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pagamento confirmado — DoceriaPedagógica</title>
+<title>Seu pagamento — DoceriaPedagógica</title>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
 body {
   font-family: 'Outfit', sans-serif;
   background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
@@ -56,42 +57,17 @@ h1 {
 </head>
 <body>
 <div class="card">
-  <div class="check-circle">✅</div>
-  <h1>Pagamento confirmado!</h1>
-  <p class="subtitle">
-    Seu plano foi ativado com sucesso.<br>
-    Pode começar a criar materiais agora mesmo!
-  </p>
-  <div class="plan-box">
-    <div class="plan-box-label">Plano ativado</div>
-    <div class="plan-box-name" id="planName">Carregando…</div>
-    <div class="plan-box-sub" id="planSub"></div>
+  <div class="check-circle" id="pgIcone">⏳</div>
+  <h1 id="pgTitulo">Conferindo seu pagamento…</h1>
+  <p class="subtitle" id="pgTexto" role="status">Estamos consultando o Mercado Pago. Isso leva alguns segundos.</p>
+  <div class="plan-box" data-pg="aprovado" hidden>
+    <div class="plan-box-label">Liberado na sua conta</div>
+    <div class="plan-box-name" id="planName"></div>
   </div>
   <a class="btn" href="conta.html">🏠 Ir para o Painel</a>
-  <p class="footer-note">Você também receberá um e-mail de confirmação do Mercado Pago.</p>
+  <p class="footer-note" data-pg="aprovado" hidden>Você também receberá um e-mail de confirmação do Mercado Pago.</p>
 </div>
 <script src="/js/dp-analytics.js"></script>
-<script>
-const params = new URLSearchParams(location.search);
-const ref = params.get('external_reference') || '';
-const productId = ref.split('|')[1] || '';
-
-const NAMES = {
-  plan_pro_mensal: ['Pro — Mensal', 'Válido por 30 dias • renove quando quiser'],
-  plan_escola:     ['Escola — Mensal', 'Até 10 professores • válido por 30 dias'],
-  pack_10:  ['10 créditos extras', 'Adicionados à sua conta'],
-  pack_30:  ['30 créditos extras', 'Adicionados à sua conta'],
-  pack_60:  ['60 créditos extras', 'Adicionados à sua conta'],
-  pack_120: ['120 créditos extras','Adicionados à sua conta'],
-};
-
-const [name, sub] = NAMES[productId] || ['Plano ativado', 'Obrigada por assinar!'];
-document.getElementById('planName').textContent = name;
-document.getElementById('planSub').textContent  = sub;
-
-// Funil: compra concluída
-const VALUES = { plan_pro_mensal:19.90, plan_escola:179.90, pack_10:9.90, pack_30:24.90, pack_60:44.90, pack_120:79.90 };
-if (window.dpTrack) window.dpTrack('purchase', { item: productId || 'desconhecido', value: VALUES[productId] || 0, currency: 'BRL' });
-</script>
+<script src="/js/dp-pagamento.js"></script>
 </body>
 </html>

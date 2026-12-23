@@ -4,10 +4,11 @@
 <meta name="color-scheme" content="only light"><script src="/js/dp-claro.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pagamento não concluído — DoceriaPedagógica</title>
+<title>Seu pagamento — DoceriaPedagógica</title>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
 body {
   font-family: 'Outfit', sans-serif;
   background: linear-gradient(135deg, #1a0a0a, #2e0a0a, #1a1410);
@@ -52,20 +53,19 @@ h1 { font-family: 'Nunito', sans-serif; font-size: 26px; font-weight: 900; color
 </head>
 <body>
 <div class="card">
-  <div class="icon-circle">❌</div>
-  <h1>Pagamento não concluído</h1>
-  <p class="subtitle">
-    Não foi possível processar seu pagamento desta vez.<br>
-    Não se preocupe — nenhum valor foi cobrado.
-  </p>
-  <div class="info-box">
+  <div class="icon-circle" id="pgIcone">⏳</div>
+  <h1 id="pgTitulo">Conferindo seu pagamento…</h1>
+  <p class="subtitle" id="pgTexto" role="status">Estamos consultando o Mercado Pago. Isso leva alguns segundos.</p>
+  <div class="info-box" data-pg="recusado" hidden>
     <p>
       Possíveis motivos: dados do cartão incorretos, saldo insuficiente ou limite indisponível.
       Você pode tentar novamente com outro método de pagamento.
     </p>
   </div>
-  <a class="btn" href="conta.html?plans=1">🔄 Tentar novamente</a>
+  <a class="btn" href="conta.html?plans=1" data-pg="recusado cancelado criado" hidden>🔄 Tentar novamente</a>
   <a class="btn-outline" href="conta.html">← Voltar ao Painel</a>
 </div>
+<script src="/js/dp-analytics.js"></script>
+<script src="/js/dp-pagamento.js"></script>
 </body>
 </html>

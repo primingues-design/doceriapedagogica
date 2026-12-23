@@ -3,7 +3,7 @@
 
   // Garante o analytics compartilhado (GA + Clarity + dpTrack) nas páginas de
   // ferramenta, que não passam pelo layout do Next.
-  if (!window.dpTrack) {
+  if (!window.dpTrack && !document.querySelector('script[src*="dp-analytics.js"]')) {
     var _an = document.createElement('script');
     _an.src = '/js/dp-analytics.js';
     (document.head || document.documentElement).appendChild(_an);

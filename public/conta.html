@@ -7,7 +7,12 @@
 <title>Acesso — DoceriaPedagógica</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<script>
+// O e-mail que vem em ?start= sai do endereço antes de qualquer medição carregar.
+(function(){try{var u=new URL(location.href),e=u.searchParams.get('start');if(e===null)return;window.__dpStart=e;u.searchParams.delete('start');history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(_){}})();
+</script>
 <script src="/js/dp-analytics.js"></script>
+<script src="/js/dp-pagamento.js"></script>
 <style>
   :root {
     --ink: #0f0e0c;
@@ -1673,7 +1678,7 @@
   function maybeQuickStart() {
     if (_quickStarted) return;
     try {
-      const em = (new URLSearchParams(location.search).get('start') || '').trim();
+      const em = (window.__dpStart || '').trim();
       if (em && em.includes('@')) {
         _quickStarted = true;
         const inp = document.getElementById('quick-email');
@@ -1688,6 +1693,12 @@
     updateDashUI();
     loadHistory('history-list', 5);
     refreshCredits(); // busca saldo atualizado do Supabase
+    // Pix/boleto pago depois: confere o último pedido aberto e avisa quando for liberado
+    dpPagamento.conferirAberto().then(s => {
+      if (!s || s.estado !== 'aprovado') return;
+      refreshCredits();
+      alert('✅ Pagamento confirmado: ' + s.nome + '. Já está na sua conta!');
+    });
   }
 
   // O banco cria a conta grátis com 10, e o servidor acerta para 5 no primeiro uso (lib/creditos.ts).
@@ -2250,23 +2261,22 @@
   // ── PAYMENT — Mercado Pago Checkout ──
   async function doCheckout(productId, btnEl) {
     if (!currentUser) { showScreen('screen-login'); return; }
-    if (window.dpTrack) window.dpTrack('checkout_iniciado', { item: productId });
     const origText = btnEl.textContent;
     btnEl.disabled = true;
     btnEl.textContent = '⏳ Aguarde...';
 
     try {
+      const token = await dpPagamento.token();
+      if (!token) { alert('Seu login venceu. Entre de novo para comprar.'); showScreen('screen-login'); btnEl.disabled = false; btnEl.textContent = origText; return; }
       const r = await fetch('/api/mp-checkout', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          productId,
-          email: currentUser.email,
-          userId: currentUser.id,
-        }),
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify({ productId }),
       });
       const data = await r.json();
       if (data.init_point) {
+        dpPagamento.guardar(data.pedido);
+        if (window.dpTrack) window.dpTrack('checkout_iniciado', { item: productId });
         window.location.href = data.init_point;
       } else {
         alert('Erro ao iniciar o pagamento: ' + (data.error || 'tente novamente'));

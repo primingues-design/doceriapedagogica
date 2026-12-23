@@ -123,7 +123,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     {
-      url: "https://doceriapedagogica.com/politica-de-privacidade",
+      url: "https://doceriapedagogica.com/politica-de-privacidade.html",
       lastModified: new Date(),
       changeFrequency: "yearly",
       priority: 0.3,
